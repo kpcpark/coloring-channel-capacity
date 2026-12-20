@@ -1,0 +1,207 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "coloring-channel-capacity"
+  description: "Lean 4.36.0 + Mathlib4 formalization resolving major open problems on the extremal capacity of coloring channels from Bariffi, Cohen, Wachter-Zeh, and Yaakobi (arXiv:2612.27023v1): (1) unconditional full resolution of Conjecture VII.14 for t = 4 and all integer c >= 2 (conquering the entire previously open infinite family c >= 11 plus self-contained c in [2, 10] without relying on Gubarev 2018) with exact strict uniqueness of optimal integer-core uniform sunflowers via rational threshold zeta_int(4, c) < 267/500, 3-matching edge-price monotonicity y_ij <= 125/233 < 1, Regime 1 AM-GM bounds, and Regime 2 exact 6-edge complete-the-square elimination paired with a pure-Init Poly9 4-square and 4-level Horner-Handelman kernel rfl certificate (NET_MARGIN = 20338712632371/15625000000000000 > 0); (2) a sharpened (k - 1) single-coloring-deletion Coloring-Telescoping Split-Shearer lemma improving Lemma D.4 from (1 - zeta)^(-k) to (1 - zeta)^(-(k - 1)), resolving Section VIII Open Problem #2 (lim_{t -> infinity} Theta(t, c) / Theta_sun(t, c) = 1 for every fixed c >= 2 with explicit non-asymptotic rates) and tightening Theorem VII.9 from 1.695 to 1.461 (and asymptotic exponent from -(1 + ln t) to -ln t for t >= 25), plus new universal integer-core factors 1.473 (t >= 3, c >= 3) and self-contained 1.542 (t >= 3, c = 2); (3) complete derivative-free spectral theory of general uniform paths (Section VI / Table I open row, all t >= 3 and 0 < x <= c/2: no hyperbolic edge state, unique secular angle in [pi/(t+3), pi/(t+1)), exact closed-form two-sided sandwich theta_path < theta_unip <= Psi(pi/(t+3)) <= theta_cyc, and limit (sqrt(x) + sqrt(c - x))^2); and (4) universal strict local optimality of real uniform sunflowers across the full (2^t - t - 1)-dimensional feasible polytope for all t >= 3, strict non-sunflower inequality upgrade of Theorem VII.12 (under the 3-disjunct boundary criterion) for all t >= 3, c >= 3, and five constructive non-vacuity kernel witnesses NV1-NV5."
+  authors: ["Yoon-Jong Lee"]
+  responsible_maintainers: ["Yoon-Jong Lee"]
+  license: "MIT"
+sources:
+  - title: "Extremal Capacity of Coloring Channels: Full Resolution of the t = 4 Sunflower Conjecture, Fixed-c Asymptotic Optimality via Coloring-Telescoping Split-Shearer, and Exact Uniform-Path Spectral Theory"
+    authors: ["Yoon-Jong Lee"]
+    id: "doi:10.5281/zenodo.25445471"
+    type: "paper"
+    relationship: "other"
+    note: "Companion self-contained manuscript (paper/Main.tex) and standalone Lean 4.36.0 + Mathlib4 formalization; archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25445471; Concept DOI: 10.5281/zenodo.25445470; GitHub tag v1.0.0 at https://github.com/kpcpark/coloring-channel-capacity/releases/tag/v1.0.0). All proof-free mathematical definitions and top-level : Prop specifications are isolated in ColoringChannels/Statement.lean (505 lines, 27,058 bytes, 9 explicit public Mathlib-only imports, SHA-256 3f9ea9a40fced5122015f78d894805064ed8be9a63c165c6d18f988f2f95ee80) and proved verbatim in ColoringChannels/Master.lean."
+    license: "MIT"
+  - title: "Capacity and Reconstructibility of Coloring Channels"
+    authors: ["Jessica Bariffi", "Tomer Cohen", "Antonia Wachter-Zeh", "Eitan Yaakobi"]
+    id: "arXiv:2612.27023v1"
+    type: "paper"
+    location: "Sec. II, Def. II.12, Thm. IV.13, Lem. V.3, Cor. V.5, Prop. VI.4, Thm. VI.7, Thm. VI.9, Cor. VI.10, Lems. VII.4-VII.5, Thms. VII.6/VII.8/VII.9/VII.10/VII.12/VII.13, Conj. VII.14, Sec. VIII, App. D (Lems. D.1-D.5)"
+    relationship: "adapts"
+    note: "Primary source establishing the coloring-channel capacity framework, uniform sunflower conjecture (Conjecture VII.14, checked only for t = 4, c <= 10 and t = 5, c <= 4), real-core factor 1.695 (Theorem VII.9), non-strict block bound (Theorem VII.12), and Section VIII Open Problem #2. This formalization recovers Lemma V.3, Lemmas VII.4-VII.5, and Lemmas D.1-D.2 in FoundationSpec_Prop, resolves Conjecture VII.14 for t = 4 and all c >= 2 (MainTheorem1), resolves Section VIII Open Problem #2 and tightens Theorem VII.9 via sharpened (k - 1) telescoping (MainTheorem2A-2C), solves the Section VI general uniform-path row (MainTheorem3), proves universal strict local optimality and upgrades Theorem VII.12 (MainTheorem4A-4B), and preserves four explicit open boundaries."
+    author_endorsement: "not-contacted"
+  - title: "Sequence Reconstruction over Coloring Channels for Protein Identification"
+    authors: ["Jessica Bariffi", "Antonia Wachter-Zeh", "Eitan Yaakobi"]
+    id: "doi:10.1109/ISIT63088.2025.11195624"
+    type: "paper"
+    location: "2025 IEEE International Symposium on Information Theory (ISIT 2025)"
+    relationship: "background"
+    note: "Conference precursor introducing coloring channels for sequence reconstruction and protein identification."
+  - title: "On the Capacity of Sequences of Coloring Channels"
+    authors: ["Wenjun Yu", "Moshe Schwartz"]
+    id: "arXiv:2604.08234"
+    type: "paper"
+    location: "Independent study of coloring-channel capacity (sunflowers, pairs, paths, cycle bounds)"
+    relationship: "background"
+    note: "Concurrent independent study analyzing coloring-channel capacities of structured families."
+  - title: "PC-polynomial of graph"
+    authors: ["Vsevolod Gubarev"]
+    id: "arXiv:1808.03932"
+    type: "paper"
+    location: "Theorem 8.1 and Corollary 9.1 (extremal c = 2 stars)"
+    relationship: "background"
+    note: "Classical extremal trace-monoid result used in Bariffi et al. Theorem VII.13 for c = 2; our formalization proves t = 4, c = 2 (MainTheorem1) and c = 2 factor 1.542 (MainTheorem2C) completely self-contained without invoking Gubarev."
+  - title: "Problèmes combinatoires de commutation et réarrangements"
+    authors: ["Pierre Cartier", "Dominique Foata"]
+    id: "doi:10.1007/BFb0079468"
+    type: "book"
+    location: "Lecture Notes in Mathematics 85, Springer (1969)"
+    relationship: "background"
+    note: "Classical trace-monoid generating function 1 / I(G, -z) underlying coloring-channel capacity."
+  - title: "Theory of monomer-dimer systems"
+    authors: ["Ole J. Heilmann", "Elliott H. Lieb"]
+    id: "doi:10.1007/BF01877590"
+    type: "paper"
+    location: "Communications in Mathematical Physics 25(3), pp. 190-232 (1972)"
+    relationship: "background"
+    note: "Classical matching-polynomial real-rootedness and Bethe-tree degree bounds separating prior art in Section VI and Theorem VII.8."
+  - title: "On a problem of Spencer"
+    authors: ["James B. Shearer"]
+    id: "doi:10.1007/BF02579368"
+    type: "paper"
+    location: "Combinatorica 5(3), pp. 241-245 (1985)"
+    relationship: "background"
+    note: "Exact Lovasz Local Lemma threshold via the smallest positive root of the independence polynomial, sharpened for split signatures in MainTheorem2A."
+  - title: "The repulsive lattice gas, the independent-set polynomial, and the Lovász local lemma"
+    authors: ["Alexander D. Scott", "Alan D. Sokal"]
+    id: "doi:10.1007/s10955-004-2055-4"
+    type: "paper"
+    location: "Journal of Statistical Physics 118(5-6), pp. 1151-1261 (2005)"
+    relationship: "background"
+    note: "Asymmetric local lemma and cluster-expansion framework underlying the conditional independence-polynomial ratio bounds."
+  - title: "Representing polynomials by positive linear functions on compact convex polyhedra"
+    authors: ["David Handelman"]
+    id: "doi:10.2140/pjm.1988.132.35"
+    type: "paper"
+    location: "Pacific Journal of Mathematics 132(1), pp. 35-62 (1988)"
+    relationship: "background"
+    note: "Classical Handelman positivstellensatz certificate structure instantiated via 4-level Horner nesting over pure-Init integer polynomials in ColoringChannels/T4Regime2Data.lean."
+related_formalizations:
+  - id: "doi:10.5281/zenodo.24854627"
+    relationship: "independent"
+    note: "Companion Lean 4 formalization of real-rootedness of combinatorial polynomials, sharing polynomial-root formalization methodology on an independent problem."
+  - id: "doi:10.5281/zenodo.25052676"
+    relationship: "independent"
+    note: "Companion Lean 4 formalization of explicit Putinar Positivstellensatz degree bounds, sharing exact algebraic certificate methodology on an independent problem."
+  - id: "doi:10.5281/zenodo.24773722"
+    relationship: "independent"
+    note: "Companion Lean 4 formalization of algebraic spectral eigenvalue bounds on an independent combinatorial problem."
+classification:
+  arxiv: ["cs.IT", "math.CO", "cs.DM"]
+  msc2020: ["94A24", "05C31", "05C35", "05D05", "68Q45"]
+status:
+  scope: "Complete proof of all eight top-level : Prop specifications, the constructive non-vacuity suite NV1-NV5, and master summary theorems in ColoringChannels/Statement.lean (pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 10 acyclic Lean 4.36 module-header declaration modules + 24-line thin root barrel, 0 sorry, no custom axioms [standard Lean axioms only], 0 native_decide, 1 disclosed kernel rfl evaluation budget set_option maxRecDepth 2000 and set_option maxHeartbeats 8000000 on ColoringChannels.Regime2Data.remP9_margin_pos_check in ColoringChannels/T4Regime2Data.lean, verified by scripts/check_axioms.lean, scripts/specification_checks.lean, and sequential lake env leanchecker -v)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "ColoringChannels.coloringChannels_foundationSpec"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.FoundationSpec_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem1"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem1_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem2A"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem2A_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem2B"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem2B_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem2C"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem2C_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem3"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem3_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem4A"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem4A_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_mainTheorem4B"
+      file: "ColoringChannels/Master.lean"
+      specification: "ColoringChannels.MainTheorem4B_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_nvSuite"
+      file: "ColoringChannels/Master.lean"
+      specification: "Constructive non-vacuity witness suite NV1-NV5 across all four headline theorems"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_all_main_specs"
+      file: "ColoringChannels/Master.lean"
+      specification: "Conjunction of FoundationSpec_Prop and MainTheorem1_Prop through MainTheorem4B_Prop (ColoringChannels/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "ColoringChannels.coloringChannels_universal_resolution"
+      file: "ColoringChannels/Master.lean"
+      specification: "Explicit universal summary corollary projecting t = 4 optimality, fixed-c asymptotic optimality, 1.461 real-core bound, uniform-path limit, and strict local optimality"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      framework: "Google Antigravity"
+      tool_setup: "Human-directed proof exploration, exact rational SOS/Handelman discovery, Lean 4.36.0 formalization, pure-stdlib Zero-Float Python verification, and manuscript drafting under human soundness and specification control."
+  notes: "The human author directed problem selection, soundness constraints, line-by-line auditing of ColoringChannels/Statement.lean against the rendered PDF of arXiv:2612.27023v1, prior-art attribution (separating Cartier-Foata 1969, Heilmann-Lieb 1972, Shearer 1985, Scott-Sokal 2005, Gubarev 2018, Yu-Schwartz 2026, Handelman 1988, and Bariffi-Cohen-Wachter-Zeh-Yaakobi 2025/2026), and explicit preservation of all four open boundaries. Preliminary numerical LP/SDP discovery was used offline solely to synthesize candidate integer certificate weights for t = 4 Regime 2 and is not shipped as proof evidence; the shipped certificate is verified unconditionally by pure-Init kernel rfl in Lean 4 and pure-stdlib exact Fraction arithmetic in verify/."
+fidelity:
+  divergences: "ColoringChannels/Statement.lean matches arXiv:2612.27023v1 verbatim on coloring profiles P_c^(t) (Def. II.12), covering-graph independence polynomial I(G_cov(I), -z) (Thm. IV.13), signature polynomials (Lem. V.3), uniform sunflowers (Prop. VI.4, Thm. VI.7, Thm. VI.9, Cor. VI.10), Appendix D kernels F_b/M_b (Lems. D.1-D.2), and path/cycle/uniform-path recurrences (Prop. VI.4). Four transparent conventions documented in REVIEW_GUIDE.md Section 5: (1) MainTheorem3_Prop formalizes the exact closed-form two-sided sandwich theta_path = Psi(pi/(t+1)) < theta_unip <= Psi(pi/(t+3)) <= theta_cyc = Psi(pi/(2t)) and limit (sqrt(x) + sqrt(c - x))^2 without asserting a separate Big-Theta O(1/t^3) gap clause in Lean (the Theta(1/t^3) gap width is an analytic Taylor corollary of the exact formalized endpoints); (2) MainTheorem2C_Prop proves the self-contained integer-core bound 1.542 for c = 2 without importing Gubarev 2018 / Theorem VII.13 (noting in prose that combining with Theorem VII.13 yields 1.473 for all c >= 2); (3) MainTheorem4A_Prop parameterizes the L^1 neighborhood over the 2^t - t - 1 free shared-weight coordinates (which uniquely determine the t private coordinates via W.Valid); (4) ColoringChannels/T4Regime2Data.lean uses one disclosed kernel evaluation budget (set_option maxRecDepth 2000 and set_option maxHeartbeats 8000000 on remP9_margin_pos_check) for the pure-Init Poly9 rfl verification (zero native_decide). Four open boundaries remain explicitly preserved."
+review:
+  status: "self-assessed"
+  reviewers: ["Yoon-Jong Lee"]
+  notes: "Self-assessed human specification review against arXiv:2612.27023v1 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/1c/2/3 axiom, computability, and extended meta/IO/partial source checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean, zero IO), sequential lake env leanchecker -v replay across all 10 declaration modules, and pure-stdlib Zero-Float exact Python verification (verify/test_verify.py). Not externally peer-reviewed."
+alignment:
+  namespace: "ColoringChannels"
+  statement_file: "ColoringChannels/Statement.lean"
+  master_file: "ColoringChannels/Master.lean"
+  statements:
+    - source: "Bariffi et al. arXiv:2612.27023v1 Lem. V.3, Lems. VII.4-VII.5, Lems. D.1-D.2: Covering-graph signature equivalence, smallest positive root existence, sunflower positivity, general-t union bound, and Appendix D maxima"
+      lean: "ColoringChannels.FoundationSpec_Prop / ColoringChannels.coloringChannels_foundationSpec"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Bariffi et al. arXiv:2612.27023v1 Conjecture VII.14 (t = 4, all c >= 2): Unconditional resolution of Theta(4, c) = Theta_sun(4, c) and strict uniqueness of optimal uniform sunflowers (conquering all open c >= 11 plus self-contained c in [2, 10])"
+      lean: "ColoringChannels.MainTheorem1_Prop / ColoringChannels.coloringChannels_mainTheorem1"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Sharpened (k - 1) Coloring-Telescoping Split-Shearer Lemma improving Lemma D.4 from (1 - zeta)^(-k) to (1 - zeta)^(-(k - 1))"
+      lean: "ColoringChannels.MainTheorem2A_Prop / ColoringChannels.coloringChannels_mainTheorem2A"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Bariffi et al. arXiv:2612.27023v1 Section VIII Open Problem #2: Universal t * zeta_int(t, c) bounds, explicit non-asymptotic rates, and lim_{t -> infinity} Theta(t, c) / Theta_sun(t, c) = 1 for every fixed c >= 2"
+      lean: "ColoringChannels.MainTheorem2B_Prop / ColoringChannels.coloringChannels_mainTheorem2B"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Bariffi et al. arXiv:2612.27023v1 Theorem VII.9 tightening (1.695 -> 1.461, -(1 + ln t) -> -ln t for t >= 25) and uniform integer-core factors 1.473 (c >= 3) and self-contained 1.542 (c = 2)"
+      lean: "ColoringChannels.MainTheorem2C_Prop / ColoringChannels.coloringChannels_mainTheorem2C"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Bariffi et al. arXiv:2612.27023v1 Section VI / Table I open row: Complete derivative-free spectral theory of general uniform paths (no hyperbolic edge state, unique secular angle in [pi/(t+3), pi/(t+1)), exact two-sided sandwich, and limit (sqrt(x) + sqrt(c - x))^2)"
+      lean: "ColoringChannels.MainTheorem3_Prop / ColoringChannels.coloringChannels_mainTheorem3"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Universal t >= 3 strict first-order and second-order local optimality of real uniform sunflowers across the full (2^t - t - 1)-dimensional feasible polytope"
+      lean: "ColoringChannels.MainTheorem4A_Prop / ColoringChannels.coloringChannels_mainTheorem4A"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Bariffi et al. arXiv:2612.27023v1 Theorem VII.12 strict non-sunflower inequality upgrade (under the 3-disjunct boundary criterion) across all t >= 3, c >= 3"
+      lean: "ColoringChannels.MainTheorem4B_Prop / ColoringChannels.coloringChannels_mainTheorem4B"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"
+    - source: "Constructive non-vacuity witness suite NV1-NV5, complete specification bundle, and universal summary corollary"
+      lean: "ColoringChannels.coloringChannels_nvSuite / ColoringChannels.coloringChannels_all_main_specs / ColoringChannels.coloringChannels_universal_resolution"
+      module: "ColoringChannels/Master.lean"
+      status: "proved"

@@ -1,0 +1,152 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Extremal Capacity of Coloring Channels: Full Resolution of the t = 4 Sunflower Conjecture, Fixed-c Asymptotic Optimality via Coloring-Telescoping Split-Shearer, and Exact Uniform-Path Spectral Theory"
+version: "1.0.0"
+date-released: "2026-12-20"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
+license: MIT
+doi: "10.5281/zenodo.25445471"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25445471"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.25445470"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+repository-code: "https://github.com/kpcpark/coloring-channel-capacity"
+url: "https://doi.org/10.5281/zenodo.25445470"
+keywords:
+  - coloring channels
+  - trace monoids
+  - independence polynomial
+  - uniform sunflower conjecture
+  - Lovasz local lemma
+  - Shearer lemma
+  - Chebyshev polynomials
+  - Handelman positivstellensatz
+  - formal verification
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Capacity and Reconstructibility of Coloring Channels"
+    authors:
+      - family-names: "Bariffi"
+        given-names: "Jessica"
+      - family-names: "Cohen"
+        given-names: "Tomer"
+      - family-names: "Wachter-Zeh"
+        given-names: "Antonia"
+      - family-names: "Yaakobi"
+        given-names: "Eitan"
+    year: 2026
+    doi: "10.48550/arXiv.2612.27023"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.27023v1"
+    url: "https://arxiv.org/abs/2612.27023"
+  - type: conference-paper
+    title: "Sequence Reconstruction over Coloring Channels for Protein Identification"
+    authors:
+      - family-names: "Bariffi"
+        given-names: "Jessica"
+      - family-names: "Wachter-Zeh"
+        given-names: "Antonia"
+      - family-names: "Yaakobi"
+        given-names: "Eitan"
+    collection-title: "2025 IEEE International Symposium on Information Theory (ISIT)"
+    year: 2025
+    doi: "10.1109/ISIT63088.2025.11195624"
+  - type: article
+    title: "On the Capacity of Sequences of Coloring Channels"
+    authors:
+      - family-names: "Yu"
+        given-names: "Wenjun"
+      - family-names: "Schwartz"
+        given-names: "Moshe"
+    year: 2026
+    doi: "10.48550/arXiv.2604.08234"
+    identifiers:
+      - type: other
+        value: "arXiv:2604.08234"
+    url: "https://arxiv.org/abs/2604.08234"
+  - type: article
+    title: "PC-polynomial of graph"
+    authors:
+      - family-names: "Gubarev"
+        given-names: "Vsevolod"
+    year: 2018
+    doi: "10.48550/arXiv.1808.03932"
+    identifiers:
+      - type: other
+        value: "arXiv:1808.03932"
+    url: "https://arxiv.org/abs/1808.03932"
+  - type: book
+    title: "Problèmes combinatoires de commutation et réarrangements"
+    authors:
+      - family-names: "Cartier"
+        given-names: "Pierre"
+      - family-names: "Foata"
+        given-names: "Dominique"
+    publisher:
+      name: "Springer"
+    year: 1969
+    doi: "10.1007/BFb0079468"
+  - type: article
+    title: "Theory of monomer-dimer systems"
+    authors:
+      - family-names: "Heilmann"
+        given-names: "Ole J."
+      - family-names: "Lieb"
+        given-names: "Elliott H."
+    journal: "Communications in Mathematical Physics"
+    volume: 25
+    issue: 3
+    start: 190
+    end: 232
+    year: 1972
+    doi: "10.1007/BF01877590"
+  - type: article
+    title: "On a problem of Spencer"
+    authors:
+      - family-names: "Shearer"
+        given-names: "James B."
+    journal: "Combinatorica"
+    volume: 5
+    issue: 3
+    start: 241
+    end: 245
+    year: 1985
+    doi: "10.1007/BF02579368"
+  - type: article
+    title: "The repulsive lattice gas, the independent-set polynomial, and the Lovász local lemma"
+    authors:
+      - family-names: "Scott"
+        given-names: "Alexander D."
+      - family-names: "Sokal"
+        given-names: "Alan D."
+    journal: "Journal of Statistical Physics"
+    volume: 118
+    issue: "5-6"
+    start: 1151
+    end: 1261
+    year: 2005
+    doi: "10.1007/s10955-004-2055-4"
+  - type: article
+    title: "Representing polynomials by positive linear functions on compact convex polyhedra"
+    authors:
+      - family-names: "Handelman"
+        given-names: "David"
+    journal: "Pacific Journal of Mathematics"
+    volume: 132
+    issue: 1
+    start: 35
+    end: 62
+    year: 1988
+    doi: "10.2140/pjm.1988.132.35"

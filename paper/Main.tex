@@ -1,0 +1,863 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.5em
+\allowdisplaybreaks
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Extremal Capacity of Coloring Channels: Full Resolution of the t = 4 Sunflower Conjecture, Fixed-c Asymptotic Optimality via Coloring-Telescoping Split-Shearer, and Exact Uniform-Path Spectral Theory},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\id}[1]{\textup{\texttt{#1}}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\sun}{\mathrm{sun}}
+\newcommand{\pathm}{\mathrm{path}}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\unip}{\mathrm{unip}}
+\newcommand{\cov}{\mathrm{cov}}
+\newcommand{\sig}{\mathrm{sig}}
+\newcommand{\intm}{\mathrm{int}}
+\newcommand{\ThSun}{\Theta_{\sun}}
+\newcommand{\ThSunR}{\Theta_{\sun}^{\R}}
+\newcommand{\zint}{\zeta_{\intm}}
+\newcommand{\bsun}{b_{\sun}}
+
+\title{Extremal Capacity of Coloring Channels:\\[4pt]
+{\large Full Resolution of the $t = 4$ Sunflower Conjecture, Fixed-$c$ Asymptotic Optimality\\
+via Coloring-Telescoping Split-Shearer, and Exact Uniform-Path Spectral Theory}}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Archival Zenodo deposit: Concept DOI \url{https://doi.org/10.5281/zenodo.25445470} (v1.0.0: \url{https://doi.org/10.5281/zenodo.25445471}). Standalone Lean~4.36.0 + Mathlib4 formalization (all 13 \texttt{.lean} files with Lean~4.36 \texttt{module} headers), proof-free specification \texttt{ColoringChannels/Statement.lean} (505 lines, 27,058 bytes), line-by-line review guide \texttt{REVIEW\_GUIDE.md}, structured metadata \texttt{formalization.yaml} (v0.4), and pure-stdlib Zero-Float exact Python verification suite at \url{https://github.com/kpcpark/coloring-channel-capacity}.} \\
+  \small Independent Researcher
+}
+
+\date{December 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve major open problems on the extremal capacity of coloring channels posed by Bariffi, Cohen, Wachter-Zeh, and Yaakobi (arXiv:2612.27023v1), whose growth rate $\theta_{\bI} = 2^{\mathcal{C}(q,\bI)} = 1/\rho$ is governed by the smallest positive real root $\rho$ of the covering-graph independence polynomial $I(G_{\cov}(\bI), -z)$. First, we unconditionally resolve Conjecture~VII.14 for $t = 4$ across all integer capacities $c \ge 2$---conquering the entire previously open infinite family $c \ge 11$ together with self-contained proofs for $c \in [2, 10]$---and establish exact strict uniqueness of optimal integer-core uniform sunflowers via a uniform rational threshold $\zint(4, c) < 267/500$, three-matching edge-price monotonicity, Regime~1 AM--GM bounds, and Regime~2 exact six-edge square completion paired with a pure-kernel nine-variable degree-4 SOS/Horner--Handelman certificate. Second, single-coloring deletion sharpens Lemma~D.4's split-Shearer factor from $(1-\zeta)^{-k}$ to $(1-\zeta)^{-(k-1)}$, resolving Section~VIII Open Problem~\#2 ($\lim_{t\to\infty}\Theta(t,c)/\ThSun(t,c)=1$ for every fixed $c \ge 2$ with explicit non-asymptotic rates), tightening Theorem~VII.9 from $1.695$ to $1.461$ and its $t \ge 25$ exponent from $-(1+\ln t)$ to $-\ln t$, and establishing universal integer-core factors $1.473$ ($c \ge 3$) and self-contained $1.542$ ($c = 2$). Third, we settle the open general uniform-path row of Section~VI via a derivative-free Chebyshev secular theory yielding a closed-form two-sided sandwich of analytic width $\Theta(t^{-3})$ and exact limit $(\sqrt{x}+\sqrt{c-x})^2$. Fourth, we prove universal full-dimensional strict local optimality of real uniform sunflowers for all $t \ge 3$ and upgrade Theorem~VII.12 to a strict non-sunflower inequality. Every theorem is formally verified in Lean~4.36.0 + Mathlib4 (11,918 lines across 10 modules and a thin barrel, 123 public / 316 total source theorems, zero \texttt{sorry}, no custom axioms, zero \texttt{native\_decide}).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In molecular data storage and single-molecule protein identification, a sequence over a finite alphabet $\Sigma_q$ is read through a collection of $t$ partial-labeling filters (colorings) $I_1, \dots, I_t \subseteq \Sigma_q$, where each filter $I_j$ has cardinality $c$ and reports only the ordered subsequence of symbols belonging to $I_j$~\cite{bariffi2025,bariffi2026}. Two symbols $a, b \in \Sigma_q$ remain distinguishable in relative order if and only if they co-occur inside at least one color $I_j$. Consequently, the set of equivalence classes of transmitted words forms the Cartier--Foata trace monoid~\cite{cartier1969} whose commutation graph is the complement of the covering graph $G_{\cov}(\bI)$, and the channel capacity $\mathcal{C}(q, \bI) = \log_2 \theta_{\bI}$ is determined by the exponential growth rate $\theta_{\bI} = 1/\rho$, where $\rho$ is the smallest positive real root of the independence polynomial $P_{\bI}(z) = I(G_{\cov}(\bI), -z)$~\cite{bariffi2026}.
+
+A central extremal design problem (\cite[Definition~II.12 and Problem~II.13]{bariffi2026}) asks: among all coloring profiles $\bI = (I_1, \dots, I_t) \in \cP_c^{(t)}$ consisting of $t$ distinct $c$-subsets covering $\Sigma_q$, which overlap architectures maximize $\theta_{\bI}$, and what is the maximum value $\Theta(t, c) = \max_{\bI \in \cP_c^{(t)}} \theta_{\bI}$? The simplest candidate is the \emph{uniform sunflower} of core size $x \in \{0, \dots, c\}$, in which all $t$ colors share a single common core of size $x$ and each color holds $c - x$ completely private symbols, avoiding all intermediate partial overlaps $2 \le |J| \le t - 1$. Letting $\ThSun(t, c) = \max_{0 \le x \le c,\, x \in \N} \theta_{\sun}(t, c; x)$ and $\ThSunR(t, c) = \max_{0 \le x \le c,\, x \in \R} \theta_{\sun}(t, c; x)$ denote the optimal integer-core and real-core uniform sunflower growth rates, Bariffi, Cohen, Wachter-Zeh, and Yaakobi~\cite{bariffi2026} established exact optimality for $t = 3$ (Theorem~VII.10), for $c = 2$ via Gubarev's extremal trace-monoid theorem~\cite{gubarev2018} (Theorem~VII.13), and for large-block families (non-strict Theorem~VII.12), together with the real-core upper bound $\Theta(t, c) \le 1.695\,\ThSunR(t, c)$ (Theorem~VII.9). They left four prominent problems open:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{Conjecture~VII.14 (Uniform Sunflower Conjecture):} For all $t, c \ge 2$, $\Theta(t, c) = \ThSun(t, c)$ and the optimal set $\cO(t, c)$ consists solely of uniform sunflowers with $x \in X_{\sun}(t, c)$. Exhaustive search in~\cite{bariffi2026} verified only $(t = 4, c \le 10)$ and $(t = 5, c \le 4)$, leaving $t = 4, c \ge 11$ as well as $t \ge 5$ open.
+  \item \emph{Section~VIII Open Problem~\#2 (Fixed-$c$ Integer-Core Asymptotics):} Because $\ThSun(t, c)/\ThSunR(t, c)$ stays strictly below $1$ for fixed $c$ as $t \to \infty$, Theorem~VII.9 does not imply asymptotic optimality of the integer-core uniform sunflower; whether $\lim_{t \to \infty} \Theta(t, c)/\ThSun(t, c) = 1$ for every fixed $c \ge 2$ was explicitly left open.
+  \item \emph{Section~VI / Table~I Open Row (General Uniform Paths):} Closed-form spectral characterizations of the uniform path growth rate $\theta_{\unip}(t, c; x)$ were obtained only for $x = c/2$ and $t = 3$.
+  \item \emph{Local Optimality and Strictness in Theorem~VII.12:} Whether the real uniform sunflower is strictly locally optimal in the full $(2^t - t - 1)$-dimensional feasible weight polytope for all $t \ge 3$, and when Theorem~VII.12 holds with strict inequality $\theta_{\bI} < \ThSun(t, c)$ for non-sunflowers.
+\end{enumerate}
+
+\subsection{Summary of main results}\label{subsec:summary}
+
+After isolating and formally recovering all classical and primary-source baselines (\id{Foundation\-Spec\_Prop}, Proposition~\ref{prop:foundation}, \emph{not novel}), we establish four universally quantified theorems and five constructive non-vacuity witnesses, all verified in Lean~4.36.0 + Mathlib4~\cite{demoura2021,mathlib2020}:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Unconditional resolution of Conjecture~VII.14 for $t = 4$, all $c \ge 2$, with strict uniqueness (Theorem~\ref{thm:main1}, Section~\ref{sec:main1}).}
+  For every integer $c \ge 2$, $\Theta(4, c) = \ThSun(4, c)$ and a valid coloring profile $\bI \in \cP_c^{(4)}$ (or integer weight profile $W \in \mathcal{W}_c^{(4)}$) achieves $\ThSun(4, c)$ if and only if it is a uniform sunflower with core $x \in X_{\sun}(4, c) \subseteq [1, c - 1]$. This conquers the entire previously open infinite family $t = 4, c \ge 11$ and provides self-contained proofs for $c \in [2, 10]$ without invoking Gubarev~\cite{gubarev2018}.
+
+  \item \textbf{Sharpened $(k - 1)$ Coloring-Telescoping Split-Shearer Lemma, full resolution of Section~VIII Open Problem~\#2, and sharp universal constants (Theorems~\ref{thm:main2A}--\ref{thm:main2C}, Section~\ref{sec:main2}).}
+  Single-coloring deletion sharpens \cite[Lemma~D.4]{bariffi2026} from $(1 - \zeta)^{-k}$ to $(1 - \zeta)^{-(k - 1)}$ for all $t \ge 2$ and $1 \le k \le t - 1$. Combined with universal upper bounds on $t\zint(t, c)$, this yields explicit non-asymptotic rates proving $\lim_{t \to \infty} \Theta(t, c)/\ThSun(t, c) = 1$ for every fixed $c \ge 2$, tightens Theorem~VII.9 from $1.695$ to $1.461$ ($\forall t \ge 3, c \ge 2$) and its $t \ge 25$ exponent from $-(1 + \ln t)$ to $-\ln t$, and establishes uniform integer-core bounds $\Theta(t, c) \le 1.473\,\ThSun(t, c)$ ($\forall t \ge 3, c \ge 3$) and self-contained $\Theta(t, 2) \le 1.542\,\ThSun(t, 2)$ ($\forall t \ge 3$).
+
+  \item \textbf{Complete derivative-free spectral theory of general uniform paths (Theorem~\ref{thm:main3} and Corollary~\ref{cor:main3gap}, Section~\ref{sec:main3}).}
+  For every $t \ge 3$ and $0 < x \le c/2$, there is no hyperbolic edge state, the trigonometric secular equation $\sin((t+1)\phi) - 2r(\phi)\sin(t\phi) + r(\phi)^2\sin((t-1)\phi) = 0$ has a unique root $\phi \in [\frac{\pi}{t+3}, \frac{\pi}{t+1})$, the growth rate satisfies the exact closed-form sandwich
+  \[
+    \theta_{\pathm}(t,c;x) = \Psi\!\Bigl(\frac{\pi}{t+1}\Bigr) < \theta_{\unip}(t,c;x) = \Psi(\phi) \le \Psi\!\Bigl(\frac{\pi}{t+3}\Bigr) \le \theta_{\cyc}(t,c;x) = \Psi\!\Bigl(\frac{\pi}{2t}\Bigr)
+  \]
+  (whose analytic gap width is $\Theta(t^{-3})$, with $\theta_{\unip} = \Psi(\frac{\pi}{t+3}) \iff 2x = c$ and $\theta_{\unip} < \theta_{\cyc}$ whenever $t \ge 4$ or $2x < c$), and $\lim_{t \to \infty} \theta_{\unip}(t, c; x) = (\sqrt{x} + \sqrt{c - x})^2$.
+
+  \item \textbf{Universal strict local optimality for all $t \ge 3$ and strict upgrade of Theorem~VII.12 (Theorems~\ref{thm:main4A}--\ref{thm:main4B} and Proposition~\ref{prop:nv}, Section~\ref{sec:main4}).}
+  From $t^{k-1} < k^{t-1}$ ($2 \le k < t$), second-order $\delta x^2$ absorption, and derivative-free Lipschitz telescoping, $w_{\sun}^{\R}(t, c)$ is a strict local maximizer across the entire $(2^t - t - 1)$-dimensional feasible polytope for every $t \ge 3, c > 0$. Moreover, for all $t, c \ge 3$, every valid profile with all shared signatures $|J| \ge \bsun(t, c)$ satisfies $\theta \le \ThSun(t, c)$, with strict inequality $\theta < \ThSun(t, c)$ under a three-disjunct boundary criterion. Five kernel-verified witnesses (\id{NV1}--\id{NV5}) confirm non-vacuity across all regimes.
+\end{enumerate}
+
+\subsection{Proof overview}\label{subsec:overview}
+
+Each theorem rests on an exact algebraic reduction avoiding floating-point approximation and analytic handwaving. For $t = 4$, uncrossing and naive Cauchy--Schwarz fail empirically on mixed edge-triple profiles; instead, we split the integer weight polytope at $\max_j r_j$ versus $c/2$ at the single uniform rational threshold $z_{\mathrm{hi}} = 267/500 = 0.534$ (which strictly upper-bounds $\zint(4, c)$ for all $c \ge 3$, while $\zeta_4^* = 1 - 3 \cdot 4^{-4/3} \approx 0.52753 \le \zint(4, c) < 267/500$). When $\max_j r_j \le c/2$ (Regime~1), three-matching edge prices satisfy $y_{ij} \le 125/233 < 1$ and the local AM--GM kernels satisfy $F_2 \le 534000/537289 < 1$ and $M_3 = 4000000/4397409 < 1$, forcing $Z_4 > 0$ strictly for every non-sunflower. When $\max_j r_j \ge c/2$ (Regime~2, WLOG $r_0 \ge c/2$ by $S_4$ symmetry), an exact six-edge complete-the-square identity eliminates all six pair weights in favor of nine bounded coordinates $u \in [0, 1]^9$, and the resulting quartic lower bound $\mathrm{lb}_{\mathrm{free}}(u; 267/500)$ is certified strictly positive ($\mathrm{NET\_MARGIN} = \frac{20338712632371}{15625000000000000} > 0$) by four rational squares plus a 715-term degree-4 Handelman sum evaluated in four-level Horner form inside Lean's pure-\id{Init} kernel via \id{rfl}.
+
+For general $t$, deleting a single color $j \in U$ from the small-signature polynomial $P_U^{\le k}(z)$ shows that every signature $J \ni j$ in the sum removes at most $k - 1$ additional colors from $U \setminus \{j\}$, saving one factor of $(1 - \zeta)^{-1}$ over \cite[Lemma~D.4]{bariffi2026}. Coupling this $(k - 1)$ telescoping bound with universal bounds on $t\zint(t, c)$ closes Open Problem~\#2 and simultaneously tightens all universal constants. For general uniform paths, rewriting the recurrences via Chebyshev $U_k$ polynomials exposes the two-line trigonometric identity $4\cos^2\phi \cdot f((2\cos\phi)^{-1}; \phi) = \sin((t+3)\phi)$, locking the secular angle inside $[\frac{\pi}{t+3}, \frac{\pi}{t+1})$, while two-variable monotonicity proves uniqueness without calculus. Finally, local optimality follows from $t^{k-1} < k^{t-1}$ and explicit second-order $\delta x^2$ absorption, and strictness in Theorem~VII.12 splits into $b_0\zeta_0 \le 1$ (strict log-convexity and strict Bernoulli) versus the ten finite indices $t \in \{3..8, 10..13\}$ where $b_0\zeta_0 > 1$ (certified $M_{b_0}(\hat\zeta_t) < 1$).
+
+Table~\ref{tab:notation} fixes the core notation aligned with \id{ColoringChannels/Statement.lean} and \id{REVIEW\_GUIDE.md}, and Figures~\ref{fig:arch} and~\ref{fig:spectral} summarize the ten-module verification DAG and uniform-path dispersion sandwich.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Core notation aligned one-to-one with \texttt{ColoringChannels/Statement.lean} and \texttt{REVIEW\_GUIDE.md}.}\label{tab:notation}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+\toprule
+Mathematical Symbol & Lean Identifier (\id{Statement.lean}) & Meaning and Domain \\
+\midrule
+$\bI = (I_1,\dots,I_t) \in \cP_c^{(t)}$ & \id{ColoringProfile}, \id{Valid} & $t$ distinct $c$-subsets covering $\Sigma_q = \mathrm{Fin}\,q$ \\
+$I(G_{\cov}(\bI), -z)$, $P_U^w(z)$ & \id{indepPoly}, \id{sigPolyOn}, \id{sigPoly} & Covering-graph and restricted signature polynomials \\
+$w_J$, $p_j = w_{\{j\}}$, $r_j = c - p_j$ & \id{WeightProfile}, \id{RealWeightProfile} & Discrete and continuous signature weight polytopes \\
+$Z(\cT; y)$, $\rho(f)$, $\theta = 1/\rho$ & \id{disjointPartition}, \id{smallestPosRoot}, \id{growthRate} & General-$t$ partition function, minimal positive root, growth rate \\
+$P_{\sun}$, $\ThSun(t,c)$, $X_{\sun}(t,c)$ & \id{sunflowerPoly}, \id{ThetaSun}, \id{XSun} & Uniform sunflower polynomial, integer optimum, optimal cores \\
+$u_t$, $x_{\sun}^{\R}$, $\ThSunR$, $\zeta_t^*$, $\zint$, $\bsun$ & \id{sunU}, \id{xSunReal}, \id{ThetaSunReal}, \id{zetaStarReal}, \id{zetaInt}, \id{bSun} & Real optimum ($u_t = t^{1/(t-1)}$), normalized roots, block threshold $\lceil t\zint\rceil$ \\
+$F_b(u,\zeta)$, $M_b(t,\zeta)$ & \id{F\_b}, \id{M\_b} & Local-criterion kernel $\frac{t}{b}\frac{u\zeta}{(1-(1-u)\zeta)^b}$ and exact maximum \\
+$D_k, P_{\cyc}, P_{\unip}, \Psi(c,x;\phi)$ & \id{pathPoly}, \id{cyclePoly}, \id{uniformPathPoly}, \id{unipSpectralVal} & Path, cycle, uniform-path polynomials and spectral dispersion curve \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Worked rational witnesses for Main Theorems 1 and 3]\label{ex:worked}
+At $(t = 4, c = 11)$---the smallest case of Conjecture~VII.14 left open in~\cite{bariffi2026}---evaluating the uniform sunflower polynomial of core $x = 3$ at $z = \frac{267}{500 \cdot 11} = \frac{267}{5500}$ gives
+\[
+  P_{\sun}\!\Bigl(4, 11; 3; \frac{267}{5500}\Bigr)
+  = \Bigl(1 - \frac{8 \cdot 267}{5500}\Bigr)^4 - \frac{3 \cdot 267}{5500}
+  = -\frac{81301457531}{14297851562500} < 0,
+\]
+certifying $\zint(4, 11) < 267/500$. In contrast, the valid non-sunflower weight profile $W$ with $w_{\{j\}} = 8$ ($j \in \{0,1,2,3\}$) and $w_T = 1$ on all four triples $T$ satisfies $P_W(267/5500) = \frac{75712241086}{3574462890625} > 0$, directly placing $\theta_W < 5500/267 < \ThSun(4, 11)$ (matching \id{NV1}). Similarly, for the uniform path at $(t = 4, c = 5, x = 1)$ (\id{NV3}), the closed-form endpoints give $\theta_{\pathm} = \Psi(\pi/5) < \theta_{\unip} < \Psi(\pi/7) \le \theta_{\cyc} = \Psi(\pi/8)$, where exact Sturm root counting over $\Q$ with rational brackets $z_{\Psi,\mathrm{lo}} = (5000/14267)^2$ and $z_{\Psi,\mathrm{hi}} = (2500/7133)^2$ separates $1/\theta_{\cyc} < z_{\Psi,\mathrm{lo}} < 1/\Psi(5, 1; \pi/7) < z_{\Psi,\mathrm{hi}} < 1/\theta_{\unip} < 13/100 < 1/\theta_{\pathm} < 7/50$.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum height=17pt, fill=white},
+  arr/.style={-{Stealth[length=4pt]}, semithick}
+]
+  % Clean 3-column absolute layout (total width ~14.4cm < 16.5cm textwidth, 0 crossings)
+  \node[box, minimum width=86mm] (stmt) at (0, 0) {\textbf{M0:} \id{Statement.lean} (505L, Mathlib-only, 0 proofs)};
+  \node[box, minimum width=86mm] (fnd)  at (0, -1.15) {\textbf{M1:} \id{Foundation.lean} (1,994L; Lem.~V.3, VII.4--5, D.1--2)};
+
+  % Left column: M2 + M3 -> M4
+  \node[box, minimum width=42mm] (r1) at (-4.9, -2.55) {\textbf{M2:} \id{T4Regime1.lean}\\(1,166L; R1 \& $(4,2)$)};
+  \node[box, minimum width=42mm] (rd) at (-4.9, -3.75) {\textbf{M3:} \id{T4Regime2Data.lean}\\(704L, pure \id{Init} \id{rfl})};
+  \node[box, minimum width=42mm] (rc) at (-4.9, -4.95) {\textbf{M4:} \id{T4Regime2Cert.lean}\\(1,547L; Thm.~1)};
+
+  % Center column: M5 -> M6
+  \node[box, minimum width=46mm] (ct) at (0, -2.55) {\textbf{M5:} \id{ColoringTelescoping.lean}\\(1,333L; Thms.~2A, 2B)};
+  \node[box, minimum width=46mm] (kb) at (0, -4.95) {\textbf{M6:} \id{KappaBounds.lean}\\(1,535L; Thm.~2C \& Case~2)};
+
+  % Right column: M7
+  \node[box, minimum width=42mm] (up) at (4.9, -3.75) {\textbf{M7:} \id{UniformPaths.lean}\\(1,008L; Thm.~3)};
+
+  % Bottom convergence: M8 -> M9
+  \node[box, minimum width=96mm] (lo)  at (0, -6.25) {\textbf{M8:} \id{LocalOptAndBlocks.lean} (1,927L; Thms.~4A--4B \& \id{NV1}--\id{NV5})};
+  \node[box, minimum width=96mm] (mst) at (0, -7.40) {\textbf{M9:} \id{Master.lean} (175L; all 8 specs, \id{NV1}--\id{NV5}, universal summary)};
+
+  \draw[arr] (stmt) -- (fnd);
+  \draw[arr] (fnd.south west) -| (r1.north);
+  \draw[arr] (fnd.south) -- (ct.north);
+  \draw[arr] (fnd.south east) -| (up.north);
+  % M2 feeds M4 via clean left-side bypass around M3 (zero node crossing)
+  \draw[arr] (r1.west) -- ++(-0.35, 0) |- (rc.west);
+  \draw[arr] (rd.south) -- (rc.north);
+  \draw[arr] (ct.south) -- (kb.north);
+  \draw[arr] (rc.south) |- ([yshift=1.5mm]lo.west);
+  \draw[arr] (kb.south) -- (lo.north);
+  \draw[arr] (up.south) |- ([yshift=1.5mm]lo.east);
+  \draw[arr] (lo) -- (mst);
+\end{tikzpicture}
+\caption{Strictly acyclic ten-module Lean~4.36.0 architecture of \texttt{ColoringChannels} (plus the 24-line thin root barrel \texttt{ColoringChannels.lean}). Module~0 (\texttt{Statement.lean}) imports only Mathlib and contains zero proofs; Module~3 (\texttt{T4Regime2Data.lean}) has zero imports and certifies the $t = 4$ Regime~2 polynomial margin strictly by kernel \texttt{rfl}.}\label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  % Axes
+  \draw[->, semithick] (0,0) -- (10.2,0) node[right, font=\footnotesize] {$\phi$};
+  \draw[->, semithick] (0,0) -- (0,4.1) node[above, font=\footnotesize] {$\Psi(c, x; \phi)$};
+
+  % Smooth decreasing dispersion curve Psi(phi) = 3.55 - 0.032*x^2
+  \draw[thick, smooth, domain=0:9.4, samples=60] plot (\x, {3.55 - 0.032*\x*\x});
+
+  % Limit horizontal dashed line (stops cleanly before callout box)
+  \draw[densely dashed, thin] (0,3.55) -- (6.2,3.55);
+  \node[left, font=\footnotesize] at (0,3.55) {$(\sqrt{x}+\sqrt{c-x})^2$};
+
+  % Four key spectral points:
+  % phi_cyc = pi/(2t) at x = 2.0 -> y = 3.422
+  % phi_lo  = pi/(t+3) at x = 3.4 -> y = 3.180
+  % phi_unip at x = 4.6 -> y = 2.873
+  % phi_hi  = pi/(t+1) at x = 6.2 -> y = 2.320
+  % pi/2 at x = 9.4 -> y = 0.722
+  \foreach \px/\py/\lbl/\ylbl in {
+    2.0/3.422/{\frac{\pi}{2t}}/{\theta_{\cyc}},
+    3.4/3.180/{\frac{\pi}{t+3}}/{\Psi(\frac{\pi}{t+3})},
+    4.6/2.873/{\phi_{\unip}}/{\theta_{\unip}},
+    6.2/2.320/{\frac{\pi}{t+1}}/{\theta_{\pathm}}
+  }{
+    \draw[dotted, thin] (\px,0) -- (\px,\py) -- (0,\py);
+    \fill (\px,\py) circle (1.8pt);
+    \node[below, font=\footnotesize] at (\px,-0.05) {$\lbl$};
+  }
+  % Clean non-overlapping y-axis callouts on the right of points
+  \node[above right, font=\footnotesize, fill=white, inner sep=1pt] at (2.05,3.44) {$\theta_{\cyc}$};
+  \node[above right, font=\footnotesize, fill=white, inner sep=1pt] at (3.45,3.18) {$\Psi(\frac{\pi}{t+3})$};
+  \node[above right, font=\footnotesize, fill=white, inner sep=1pt] at (4.65,2.87) {$\theta_{\unip}$};
+  \node[above right, font=\footnotesize, fill=white, inner sep=1pt] at (6.25,2.30) {$\theta_{\pathm}$};
+
+  % pi/2 tick
+  \draw[thin] (9.4,0.08) -- (9.4,-0.08) node[below, font=\footnotesize] {$\frac{\pi}{2}$};
+
+  % Bracket highlighting the [pi/(t+3), pi/(t+1)) sandwich window
+  \draw[<->, semithick] (3.4,0.95) -- (6.2,0.95);
+  \node[above, font=\footnotesize, fill=white, inner sep=1.5pt] at (4.8,1.02) {unique root $\phi_{\unip} \in [\frac{\pi}{t+3},\frac{\pi}{t+1})$};
+  \node[below, font=\footnotesize, fill=white, inner sep=1.5pt] at (4.8,0.88) {vertical sandwich width $\Theta(t^{-3})$};
+
+  % Note on equality (clear whitespace away from curve and dashed asymptote)
+  \node[font=\scriptsize, align=left, draw, rounded corners=1.5pt, inner sep=3.5pt, fill=white] at (7.95,3.25) {Equality $\phi_{\unip}=\frac{\pi}{t+3}$\\$\iff 2x = c$ ($t\ge 3$)};
+\end{tikzpicture}
+\caption{Monochrome schematic of the strictly decreasing dispersion curve $\Psi(c, x; \phi) = (\sqrt{x}\cos\phi + \sqrt{c - x(1+\sin^2\phi)})^2$ on $[0, \pi/2)$ for $t \ge 3$ and $0 < x \le c/2$ (Theorem~\ref{thm:main3}). The absence of hyperbolic edge states and the identity $4\cos^2\phi\cdot f((2\cos\phi)^{-1};\phi) = \sin((t+3)\phi)$ trap the unique secular angle $\phi_{\unip}$ inside $[\frac{\pi}{t+3}, \frac{\pi}{t+1})$, pinning $\theta_{\unip}$ within $\Theta(t^{-3})$ of $\theta_{\pathm}$.}\label{fig:spectral}
+\end{figure}
+
+\subsection{Related work}\label{subsec:related}
+
+\paragraph{Coloring channels and sequence reconstruction.}
+Sequence reconstruction from multiple partial or noisy reads was pioneered by Levenshtein~\cite{levenshtein2001} and has become central in DNA-based data storage and protein sequencing. Bariffi, Wachter-Zeh, and Yaakobi~\cite{bariffi2025} introduced coloring channels for single-molecule protein identification, and Bariffi, Cohen, Wachter-Zeh, and Yaakobi~\cite{bariffi2026} developed the general capacity theory, reducing $\theta_{\bI}$ to the smallest positive root of $I(G_{\cov}(\bI), -z)$ and formulating Conjecture~VII.14, Section~VIII Open Problem~\#2, and the Section~VI family taxonomy. Independently, Yu and Schwartz~\cite{yu2026} studied capacities of sequences of coloring channels, obtaining formulas and bounds for sunflowers, pairs, paths, and cycles. Our work goes beyond finite verifications and special-family bounds by resolving the infinite $t = 4$ family of Conjecture~VII.14, fixed-$c$ asymptotic optimality, general uniform-path spectra, and universal local optimality.
+
+\paragraph{Trace monoids, independence polynomials, and the Lov\'asz Local Lemma.}
+The generating function $1/I(G, -z)$ for partially commutative (trace) monoids originates with Cartier and Foata~\cite{cartier1969}, with geometric interpretations via Viennot's heaps of pieces~\cite{viennot1986} and comprehensive algebraic theory in Diekert and Rozenberg~\cite{diekert1995}. Extremal commutation graphs with fixed vertex and edge counts were characterized by Gubarev~\cite{gubarev2018}, which~\cite{bariffi2026} invoked for $c = 2$ (Theorem~VII.13); our proofs for $(4, 2)$ and the $c = 2$ bound $1.542$ are completely self-contained. On the probabilistic side, Erd\H{o}s and Lov\'asz~\cite{erdos1975} introduced the Local Lemma, Shearer~\cite{shearer1985} proved that its exact threshold equals the smallest positive root of $I(G, -z)$, Scott and Sokal~\cite{scott2005} unified it with repulsive lattice-gas cluster expansions (further sharpened by Fern\'andez and Procacci~\cite{fernandez2007} and made algorithmic by Moser and Tardos~\cite{moser2010}). Our $(k - 1)$ coloring-telescoping lemma refines Shearer's conditional-ratio recursion specifically for split small/large hypergraph signatures. The sunflower terminology parallels extremal set theory~\cite{erdos1960,alweiss2021}, although coloring-channel capacity maximizes an algebraic root rather than avoiding set-theoretic sunflowers.
+
+\paragraph{Matching polynomials, constrained systems, and Chebyshev operators.}
+When all shared signatures have size at most $2$, $G_{\cov}(\bI)$ reduces to a line graph and $I(G_{\cov}, -z)$ to a matching polynomial, governed by Heilmann and Lieb's real-rootedness and Bethe-tree theory~\cite{heilmann1972} (see also Csikv\'ari and Frenkel~\cite{csikvari2016} for root-moment convergence and Marcus, Roth, and Siegel~\cite{marcus1998} for constrained-channel capacities). Our Theorem~\ref{thm:main3} analyzes the boundary-perturbed tridiagonal Chebyshev operator arising from general uniform paths without resorting to numerical root-finding or calculus.
+
+\paragraph{Exact positivity certificates and formal verification.}
+Representing strictly positive polynomials on compact polytopes via sums of squares and Handelman products traces to Handelman~\cite{handelman1988}, Putinar~\cite{putinar1993}, and Parrilo~\cite{parrilo2003}. To eliminate numerical trust gaps, our entire development---including the nine-variable Regime~2 certificate and every asymptotic and spectral proof---is machine-checked in Lean~4.36.0~\cite{demoura2021} against Mathlib4~\cite{mathlib2020}, isolating all specifications in a proof-free 505-line file (\id{ColoringChannels/Statement.lean}).
+
+\subsection{Organization}\label{subsec:org}
+
+Section~\ref{sec:prelim} defines coloring profiles, signature polynomials, and recovers the foundational results (\id{FoundationSpec\_Prop}). Section~\ref{sec:main1} proves Theorem~\ref{thm:main1} (Conjecture~VII.14 for $t = 4$, all $c \ge 2$). Section~\ref{sec:main2} proves Theorems~\ref{thm:main2A}--\ref{thm:main2C} ($(k - 1)$ coloring-telescoping, Open Problem~\#2, and sharp constants). Section~\ref{sec:main3} proves Theorem~\ref{thm:main3} and Corollary~\ref{cor:main3gap} (general uniform-path spectral theory). Section~\ref{sec:main4} proves Theorems~\ref{thm:main4A}--\ref{thm:main4B} and Proposition~\ref{prop:nv} (universal local optimality, strict Theorem~VII.12 upgrade, and \id{NV1}--\id{NV5}). Section~\ref{sec:verification} documents the Lean~4.36.0 architecture, trust base, pure-stdlib Zero-Float Python verifier, manuscript-to-Lean deviations, preserved open boundaries, and AI-assistance disclosure.
+
+% =====================================================================
+\section{Preliminaries and Formal Foundations}\label{sec:prelim}
+
+Let $[t] = \{0, 1, \dots, t - 1\}$ denote the index set of $t$ colors (\id{Fin t}).
+
+\begin{definition}[Coloring profiles, covering graph, and signature weights]\label{def:profiles}
+A \emph{coloring profile} $\bI = (I_0, \dots, I_{t-1})$ over alphabet $\Sigma_q = \mathrm{Fin}\,q$ (\id{ColoringProfile t c q}) is \emph{valid} ($\bI \in \cP_c^{(t)}$, \id{ColoringProfile.Valid}) if $|I_j| = c$ for all $j \in [t]$, the subsets $I_0, \dots, I_{t-1}$ are pairwise distinct, and $\bigcup_{j=0}^{t-1} I_j = \Sigma_q$. A subset $S \subseteq \Sigma_q$ is independent in the covering graph $G_{\cov}(\bI)$ (\id{isIndepInCov}) if no two distinct symbols $a, b \in S$ lie in a common color $I_j$. The alternating independence polynomial is
+\[
+  I(G_{\cov}(\bI), -z) \;=\; \sum_{S \subseteq \Sigma_q \text{ indep.}} (-z)^{|S|} \qquad (\id{indepPoly}).
+\]
+The \emph{signature} of $a \in \Sigma_q$ is $J(a) = \{j \in [t] : a \in I_j\}$, and the integer signature weight is $w_J(\bI) = |\{a \in \Sigma_q : J(a) = J\}|$. More generally, a \emph{valid discrete weight profile} $W \in \mathcal{W}_c^{(t)}$ (\id{WeightProfile.Valid}) is a map $w : 2^{[t]} \to \N$ with $w_\emptyset = 0$ and $\sum_{J \ni j} w_J = c$ for all $j \in [t]$; a \emph{valid continuous weight profile} $W \in \mathcal{W}_c^{(t),\R}$ (\id{RealWeightProfile.Valid}) satisfies $w : 2^{[t]} \to \R_{\ge 0}$, $w_\emptyset = 0$, and $\sum_{J \ni j} w_J = c$ for all $j \in [t]$. We write $p_j = w_{\{j\}}$ for the private weight of color $j$ and $r_j = c - p_j = \sum_{J \ni j,\, |J| \ge 2} w_J$ for its total shared weight.
+\end{definition}
+
+\begin{definition}[Signature polynomial, partition function, and uniform sunflowers]\label{def:sigpoly}
+For $U \subseteq [t]$ and $w : 2^{[t]} \to \R$, let $\cF(U)$ (\id{disjointFamiliesOn U}) denote the set of pairwise disjoint families $\cJ$ of nonempty subsets of $U$, and define
+\[
+  P_U^w(z) = \sum_{\cJ \in \cF(U)} \prod_{J \in \cJ} (-w_J z),
+  \qquad P_w(z) = P_{[t]}^w(z) \quad (\id{sigPoly}).
+\]
+For any family $\cT \subseteq 2^{[t]}$ and prices $y : 2^{[t]} \to \R$, define $Z(\cT; y) = \sum_{\cJ \subseteq \cT \text{ disj.}} \prod_{J \in \cJ} (-y_J)$ (\id{disjointPartition}). For $f : \R \to \R$, set $\rho(f) = \inf\{z > 0 : f(z) = 0\}$ (\id{smallestPosRoot}) and $\theta(f) = \rho(f)^{-1}$ (\id{growthRate}), giving $\theta_{\bI} = \theta(I(G_{\cov}(\bI), -\cdot))$, $\theta_W = \theta(P_W)$, and $\Theta(t, c) = \sup\{\theta_{\bI} : \bI \in \cP_c^{(t)}\}$.
+
+The \emph{uniform sunflower polynomial} of core $x \in [0, c]$ is $P_{\sun}(t, c; x; z) = (1 - (c - x)z)^t - xz$, with growth rate $\theta_{\sun}(t, c; x) = \theta(P_{\sun}(t, c; x; \cdot))$. We set $\ThSun(t, c) = \max_{0 \le x \le c,\, x \in \N} \theta_{\sun}(t, c; x)$, $X_{\sun}(t, c) = \{x \in \{0,\dots,c\} : \theta_{\sun}(t, c; x) = \ThSun(t, c)\}$, and for real cores (\cite[Theorem~VI.9]{bariffi2026}):
+\begin{align*}
+  u_t &= t^{\frac{1}{t-1}}, &
+  x_{\sun}^{\R}(t,c) &= \frac{c}{t u_t - t + 1}, &
+  \ThSunR(t,c) &= \frac{c t u_t}{t u_t - t + 1}, \\
+  \zeta_t^* &= \frac{c}{\ThSunR(t,c)}, &
+  \zint(t,c) &= \frac{c}{\ThSun(t,c)},
+\end{align*}
+together with the block threshold $\bsun(t, c) = \lceil t\zint(t, c) \rceil$ and the Appendix~D kernels
+\[
+  F_b(t, u, \zeta) = \frac{t}{b} \cdot \frac{u\zeta}{(1 - (1 - u)\zeta)^b},
+  \qquad
+  M_b(t, \zeta) =
+  \begin{cases}
+    \dfrac{t\zeta}{1 - \zeta}, & b \le 1, \\[6pt]
+    \dfrac{t\zeta}{b}, & b \ge 2 \text{ and } b\zeta \le 1, \\[6pt]
+    \dfrac{t}{b^2}\Bigl(\dfrac{b - 1}{b(1 - \zeta)}\Bigr)^{b-1}, & b \ge 2 \text{ and } b\zeta > 1.
+  \end{cases}
+\]
+\end{definition}
+
+We next isolate the classical and primary-source foundations proved in \id{ColoringChannels/\allowbreak Foundation.lean}.
+
+\begin{proposition}[Primary-source foundations, \emph{not novel}; \id{FoundationSpec\_Prop}]\label{prop:foundation}
+The following baseline results from Cartier--Foata~\cite{cartier1969} and Bariffi et al.~\cite{bariffi2026} hold unconditionally:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Lemma~V.3)} For every valid $\bI \in \cP_c^{(t)}$ and $z \in \R$, $I(G_{\cov}(\bI), -z) = P_{w(\bI)}(z)$.
+  \item \emph{(Root existence)} For every $t \ge 1$, $c > 0$, and valid $W \in \mathcal{W}_c^{(t),\R}$, the infimum $\rho(P_W)$ satisfies $0 < \rho(P_W) \le c^{-1}$ and $P_W(\rho(P_W)) = 0$.
+  \item \emph{(Lemma~VII.4)} For $t, c \ge 2$, $c < \ThSun(t, c) \le \ThSunR(t, c)$, $X_{\sun}(t, c)$ is nonempty and contained in $[1, c - 1]$, and $xz < (1 - (c - x)z)^t$ holds for all integer $x \in [0, c]$ when $0 < z < \ThSun(t, c)^{-1}$ (and for all real $x \in [0, c]$ when $0 < z < \ThSunR(t, c)^{-1}$).
+  \item \emph{(General-$t$ Lemma~VII.5)} For every $t \in \N$, family $\cT \subseteq 2^{[t]}$, and $y : 2^{[t]} \to \R_{\ge 0}$ with $\sum_{J \in \cT} y_J \le 1$, we have $1 - \sum_{J \in \cT} y_J \le Z(\cT; y) \le 1$.
+  \item \emph{(Lemmas~D.1--D.2)} For all $t \ge 2$, $\zeta_t^* < (1 + \ln t)/t$; and for all $b \ge 2$, $u \in [0, 1]$, $\zeta \in (0, 1)$, $F_b(t, u, \zeta) \le M_b(t, \zeta)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)~A subset $S \subseteq \Sigma_q$ is independent in $G_{\cov}(\bI)$ if and only if the signatures $\{J(a) : a \in S\}$ are pairwise disjoint and $|S \cap \{a : J(a) = J\}| \le 1$ for every $J$. Grouping independent sets $S$ by the disjoint family $\cJ = \{J(a) : a \in S\}$ yields exactly $\prod_{J \in \cJ} w_J(\bI)$ independent sets for each $\cJ$, so $I(G_{\cov}(\bI), -z) = \sum_{\cJ \in \cF([t])} \prod_{J \in \cJ}(-w_J(\bI)z) = P_{w(\bI)}(z)$.
+
+(ii)~Clearly $P_W(0) = 1 > 0$ and $P_W$ is continuous. Suppose for contradiction that $P_W(z) > 0$ for all $z \in [0, c^{-1}]$. By Shearer monotonicity (\id{sigPolyOn\_shearer\_mono}), $0 < P_U^W(z) \le P_V^W(z)$ holds for every $V \subseteq U \subseteq [t]$ and every $z \in [0, c^{-1}]$; in particular, $P_{[t]\setminus J}^W(c^{-1}) \ge P_{[t]\setminus\{j_0\}}^W(c^{-1}) > 0$ for every $J \ni j_0$. Fixing any $j_0 \in [t]$ and isolating all terms covering $j_0$ at $U = [t]$ (where $\sum_{J \ni j_0} w_J = c$ by validity) gives $P_{[t]}^W(c^{-1}) = P_{[t]\setminus\{j_0\}}^W(c^{-1}) - c^{-1}\sum_{J \ni j_0} w_J P_{[t]\setminus J}^W(c^{-1}) \le P_{[t]\setminus\{j_0\}}^W(c^{-1})(1 - c \cdot c^{-1}) = 0$, contradicting $P_W(c^{-1}) > 0$. Hence by the Intermediate Value Theorem there exists $z \in (0, c^{-1}]$ with $P_W(z) = 0$, and continuity ensures $\rho(P_W) \in (0, c^{-1}]$ attains $P_W(\rho(P_W)) = 0$.
+
+(iii)~For $x \in (0, c)$, $P_{\sun}(t, c; x; z) = (1 - (c - x)z)^t - xz$ is strictly decreasing on $[0, (c - x)^{-1}]$ with $P_{\sun}(0) = 1 > 0$ and $P_{\sun}(c^{-1}) = (x/c)^t - x/c < 0$ (since $0 < x/c < 1$ and $t \ge 2$), giving $\theta_{\sun}(t, c; x) > c$, while at $x \in \{0, c\}$ one has $\theta_{\sun} = c$; hence $c < \ThSun(t, c)$ and $X_{\sun}(t, c) \subseteq [1, c - 1]$. For real cores, setting $z^* = \zeta_t^*/c = (\ThSunR(t,c))^{-1}$ yields $1 - (c - x_{\sun}^{\R})z^* = u_t^{-1}$ and $x_{\sun}^{\R} z^* = u_t^{-t}$, so $P_{\sun}(t, c; x_{\sun}^{\R}; z^*) = 0$. Moreover, $x \mapsto (1 - (c - x)z^*)^t - xz^*$ is convex on $[0, c]$ with zero derivative at $x_{\sun}^{\R}$ (since $t z^* (1 - (c - x_{\sun}^{\R})z^*)^{t-1} = t z^* u_t^{-(t-1)} = z^*$), proving $P_{\sun}(t, c; x; z) > 0$ for all $x \in [0, c]$ and $z \in (0, z^*)$ and $\ThSun(t, c) \le \ThSunR(t, c)$. The integer inequality follows identically from $z < \ThSun(t, c)^{-1} \le \theta_{\sun}(t, c; x)^{-1}$.
+
+(iv)~We induct on $|\cT|$. When $\cT = \emptyset$, $Z(\emptyset; y) = 1$. For $\cT' = \cT \cup \{J\}$ with $J \notin \cT$, partition disjoint subfamilies according to whether $J$ is included:
+\[
+  Z(\cT'; y) = Z(\cT; y) - y_J\, Z(\cT_J; y),
+  \qquad \cT_J = \{K \in \cT : K \cap J = \emptyset\}.
+\]
+Since $0 \le \sum_{K \in \cT_J} y_K \le \sum_{K \in \cT} y_K \le 1 - y_J \le 1$, the induction hypothesis gives $0 \le Z(\cT_J; y) \le 1$ and $1 - \sum_{K \in \cT} y_K \le Z(\cT; y) \le 1$. Because $y_J \ge 0$, it follows immediately that $Z(\cT'; y) \le Z(\cT; y) \le 1$ and $Z(\cT'; y) \ge (1 - \sum_{K \in \cT} y_K) - y_J \cdot 1 = 1 - \sum_{K \in \cT'} y_K$.
+
+(v)~For $t \ge 2$, $\zeta_t^* = 1 - \frac{t-1}{t} t^{-1/(t-1)} < 1 - \frac{t-1}{t}\bigl(1 - \frac{\ln t}{t - 1}\bigr) = \frac{1 + \ln t}{t}$ via $e^{-a} > 1 - a$ for $a = \frac{\ln t}{t-1} > 0$. For $F_b(t, u, \zeta)$ with $b \ge 2$, $u \in [0, 1]$, $\zeta \in (0, 1)$, write $1 - (1 - u)\zeta = (1 - \zeta) + u\zeta$. If $b\zeta \le 1$, Bernoulli's inequality gives $(1 - (1-u)\zeta)^b \ge 1 - b(1-u)\zeta \ge u$ (as $(1 - b\zeta)(1 - u) \ge 0$), whence $F_b(t, u, \zeta) \le t\zeta/b = M_b(t, \zeta)$. If $b\zeta > 1$, weighted AM--GM with weights $(1, b - 1)$ on $\bigl(u\zeta, \frac{1-\zeta}{b-1}\bigr)$ gives
+\[
+  \frac{(1 - \zeta) + u\zeta}{b}
+  = \frac{1 \cdot (u\zeta) + (b - 1) \cdot \frac{1 - \zeta}{b - 1}}{b}
+  \ge (u\zeta)^{1/b} \Bigl(\frac{1 - \zeta}{b - 1}\Bigr)^{(b-1)/b},
+\]
+and raising to the $b$-th power yields $\frac{u\zeta}{(1-(1-u)\zeta)^b} \le \frac{1}{b}\bigl(\frac{b-1}{b(1-\zeta)}\bigr)^{b-1}$, so $F_b(t, u, \zeta) \le M_b(t, \zeta)$.
+\end{proof}
+
+% =====================================================================
+\section{Main Theorem 1: Full Resolution of Conjecture~VII.14 for \texorpdfstring{$t = 4$, All $c \ge 2$}{t = 4, All c >= 2}}\label{sec:main1}
+
+\paragraph{Proof idea.}
+For $t = 4$, factoring out $q_j = 1 - p_j z$ from $P_W(z)$ expresses $P_W(z) = (\prod_{j=0}^3 q_j)\, Z_4(z)$, where $Z_4(z)$ decomposes cleanly into the three perfect matchings of $K_4$ plus the four triples and core. For $c = 2$, exact arithmetic exhaustively certifies all 139 valid integer profiles at $z = 7/25$. For every $c \ge 3$, we first prove the uniform rational threshold $\zint(4, c) < 267/500$, which guarantees every edge price satisfies $y_{ij}(z) \le 125/233 < 1$ on $(0, \frac{267}{500c}]$, making $Z_4(z)$ nonincreasing. We then split at $\max_j r_j$ versus $c/2$: in Regime~1 ($\max_j r_j \le c/2$), AM--GM bounds on $F_2$ and $M_3$ force $Z_4(z_0) > 0$ strictly for every non-sunflower; in Regime~2 ($\max_j r_j \ge c/2$, WLOG $r_0 \ge c/2$ by $S_4$ symmetry), an exact six-edge complete-the-square identity eliminates all six edge variables down to a nine-variable quartic $\mathrm{lb}_{\mathrm{free}}(u; 267/500)$ certified strictly positive by four rational squares plus a 715-term degree-4 Horner--Handelman kernel \id{rfl} certificate.
+
+\begin{lemma}[$t = 4$ matching expansion, uniform threshold, and edge-price monotonicity]\label{lem:t4mono}
+Let $W \in \mathcal{W}_c^{(4)}$ be valid with $c \ge 3$, and set $z_{\mathrm{hi}} = 267/500$.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item For every $z \in \R$ with $q_j(z) = 1 - p_j z > 0$, letting $y_J(z) = w_J z \prod_{j \in J} q_j(z)^{-1}$,
+  \[
+    P_W(z) = q_0 q_1 q_2 q_3 \cdot Z_4(z),
+    \qquad
+    Z_4(z) = \sum_{m=1}^3 (1 - y_{e_m})(1 - y_{e_m'}) - 2 - \sum_{|J| \ge 3} y_J(z),
+  \]
+  where $\{e_m, e_m'\}_{m=1}^3$ are the three perfect matchings of $K_4$.
+  \item For every integer $c \ge 3$, $\zint(4, c) < 267/500$, i.e., $\ThSun(4, c)^{-1} < 267/(500c)$.
+  \item For every $z \in (0, \frac{267}{500c}]$ and every pair $\{i, j\} \subset [4]$, $y_{ij}(z) \le \frac{1}{4(1 - cz)} \le \frac{125}{233} < 1$. Consequently, $Z_4(z)$ is nonincreasing on $(0, \frac{267}{500c}]$, and $Z_4(z_0) > 0$ at $z_0 \le \frac{267}{500c}$ implies $P_W(z) > 0$ for all $z \in [0, z_0]$, hence $\theta_W < z_0^{-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~A pairwise disjoint family of nonempty shared signatures in $[4]$ contains at most two disjoint edges (one of the three matchings of $K_4$) or a single signature of size $\ge 3$. Expanding $(1 - y_{e_m})(1 - y_{e_m'}) - 2$ reproduces $1 - \sum_{|J|=2} y_J + \sum_{m=1}^3 y_{e_m} y_{e_m'}$, giving $P_W(z) = (\prod_{j=0}^3 q_j) Z_4(z)$.
+
+(ii)~For $c \in \{3, 4, 5, 6\}$, taking integer cores $x_0 = 1, 1, 2, 2$ gives direct rational checks $P_{\sun}(4, c; x_0; \frac{267}{500c}) < 0$. For $c \ge 7$, set $x_0 = \lfloor (c + 3)/4 \rfloor \in [2, c - 1]$; then $u_0 = x_0/c \in [1/4, 2/5]$. The quartic $g(u) = (1 - (1 - u)z_{\mathrm{hi}})^4 - u z_{\mathrm{hi}}$ is convex on $[0, 1]$ and evaluates strictly negatively at both endpoints: $g(1/4) = (1 - \frac{3\cdot 267}{2000})^4 - \frac{267}{2000} < 0$ and $g(2/5) = (1 - \frac{3\cdot 267}{2500})^4 - \frac{2\cdot 267}{2500} < 0$. Hence $P_{\sun}(4, c; x_0; z_{\mathrm{hi}}/c) = g(u_0) < 0$, which forces $\ThSun(4, c)^{-1} \le \theta_{\sun}(4, c; x_0)^{-1} < z_{\mathrm{hi}}/c$.
+
+(iii)~For any pair $\{i, j\}$ with edge weight $e = w_{\{i,j\}} \le \min(c - p_i, c - p_j)$, letting $\zeta = cz \in (0, z_{\mathrm{hi}}]$ and $x = e/c \in [0, 1]$, we have $p_i, p_j \le c - e$, so $q_i q_j \ge (1 - (1 - x)\zeta)^2$. The algebraic square identity
+\[
+  (1 - (1 - x)\zeta)^2 - 4(1 - \zeta)x\zeta \;=\; \bigl((1 - \zeta) - x\zeta\bigr)^2 \;\ge\; 0
+\]
+immediately yields $y_{ij}(z) = \frac{ez}{q_i q_j} \le \frac{x\zeta}{(1-(1-x)\zeta)^2} \le \frac{1}{4(1 - \zeta)} \le \frac{1}{4(1 - 267/500)} = \frac{125}{233} < 1$. Each factor $1 - y_{e_m}(z)$ is positive and nonincreasing on $(0, \frac{267}{500c}]$ (and strictly decreasing if $w_{e_m} > 0$), while $y_J(z)$ is nondecreasing for $|J| \ge 3$. Thus $Z_4$ is nonincreasing, so $Z_4(z_0) > 0$ ensures $Z_4(z) > 0$ and $P_W(z) > 0$ on all of $[0, z_0]$, yielding $\rho(P_W) > z_0$ and $\theta_W < z_0^{-1}$.
+\end{proof}
+
+\begin{lemma}[Regime~1: $\max_j r_j \le c/2$]\label{lem:t4r1}
+Let $c \ge 3$, $W \in \mathcal{W}_c^{(4)}$ be valid with $r_j = c - p_j \le c/2$ for all $j \in [4]$, and $z_0 = \ThSun(4, c)^{-1} < 267/(500c)$. Then $\theta_W \le \ThSun(4, c)$, with equality if and only if $W$ is a uniform sunflower with core $x \in X_{\sun}(4, c)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:t4mono}(i) and the general-$t$ union bound (Proposition~\ref{prop:foundation}(iv)), if $W$ is a uniform sunflower of core $x$, then $P_W(z) = P_{\sun}(4, c; x; z)$, so $\theta_W = \theta_{\sun}(4, c; x) \le \ThSun(4, c)$ with equality iff $x \in X_{\sun}(4, c)$. Suppose now that $W$ is not a uniform sunflower, so some shared signature $J^*$ with $2 \le |J^*| \le 3$ has $w_{J^*} > 0$. Setting $\zeta_0 = c z_0 < z_{\mathrm{hi}} = 267/500$ and $u_j = r_j/c \in [0, 1/2]$, weighted AM--GM bounds each shared price by
+\[
+  y_J(z_0) = w_J z_0 \prod_{j \in J} (1 - (1 - u_j)\zeta_0)^{-1}
+  \le \frac{w_J}{|J|} \sum_{j \in J} \frac{z_0}{(1 - (1 - u_j)\zeta_0)^{|J|}}
+  = \sum_{j \in J} \frac{w_J}{r_j} \cdot \frac{1}{4}\, F_{|J|}(4, u_j, \zeta_0)
+\]
+(whenever $r_j > 0$). For $|J| = 2$, $u \mapsto F_2(4, u, \zeta)$ is increasing on $[0, 1/2]$ because $(1 - \zeta)^2 - \frac{3}{4}\zeta^2 \ge (233/500)^2 - \frac{3}{4}(267/500)^2 > 0$, giving $F_2(4, u_j, \zeta_0) < F_2(4, 1/2, z_{\mathrm{hi}}) = \frac{534000}{537289} < 1$. For $|J| = 3$, Proposition~\ref{prop:foundation}(v) gives $F_3(4, u_j, \zeta_0) \le M_3(4, z_{\mathrm{hi}}) = \frac{4000000}{4397409} < 1$. For $|J| = 4$, Proposition~\ref{prop:foundation}(iii) (integer Lemma~VII.4) yields $F_4(4, u_j, \zeta_0) \le 1$ (since $r_j \in \Z \cap [0, c]$). Summing $\sum_{|J| \ge 2} y_J(z_0)$ across colors $j \in [4]$ weights each color's shared mass $r_j$ by a convex combination of $F_{|J|}(4, u_j, \zeta_0)$, which is strictly $< 1$ on every color $j \in J^*$. Hence $\sum_{|J| \ge 2} y_J(z_0) < 1$, and because $Z_4(z_0) \ge 1 - \sum_{|J| \ge 2} y_J(z_0) > 0$, Lemma~\ref{lem:t4mono}(iii) concludes $\theta_W < z_0^{-1} = \ThSun(4, c)$.
+\end{proof}
+
+\begin{lemma}[Regime~2: $\max_j r_j \ge c/2$ via exact six-edge elimination and \id{Poly9} certificate]\label{lem:t4r2}
+Let $c \ge 3$ and $W \in \mathcal{W}_c^{(4)}$ be valid with $\max_{j \in [4]} r_j \ge c/2$. Then $P_W(267/(500c)) > 0$, and hence $\theta_W < \frac{500c}{267} < \ThSun(4, c)$.
+\end{lemma}
+
+\begin{proof}
+By $S_4$ permutation invariance of $P_W(z)$, assume without loss of generality $r_0 \ge c/2$. Normalize all weights by $c$: let $e_{ab} = w_{\{a,b\}}/c$, $s_j = \sum_{k \ne j} e_{jk} \in [0, 1]$, $\mathrm{tri}_k = w_{[4]\setminus\{k\}}/c \in [0, 1]$, and $x = w_{[4]}/c \in [0, 1]$, collecting the nine variables into $u = (s_0, s_1, s_2, s_3, \mathrm{tri}_0, \mathrm{tri}_1, \mathrm{tri}_2, \mathrm{tri}_3, x) \in [0, 1]^9$. Then the private normalized weights $p_j = 1 - s_j - \sum_{k \ne j}\mathrm{tri}_k - x \ge 0$, triangle-inequality slacks $d_j = \sum_{k \ne j} s_k - s_j = 2\sum_{a < b;\, a,b \ne j} e_{ab} \ge 0$, and Regime~2 constraint $h_0 = \frac{1}{2} - p_0 = \frac{r_0}{c} - \frac{1}{2} \ge 0$ all hold on the feasible domain.
+
+Write $q_j = 1 - p_j \zeta$ at $\zeta = z_{\mathrm{hi}} = 267/500$, and group the six edge weights by the three matchings: $S_1 = e_{01} + e_{23}$, $S_2 = e_{02} + e_{13}$, $S_3 = e_{03} + e_{12}$, with total $S = S_1 + S_2 + S_3 = \frac{1}{2}(s_0 + s_1 + s_2 + s_3)$, and matching differences $D_1 = e_{01} - e_{23} = \frac{1}{2}(s_0 + s_1 - s_2 - s_3)$, $D_2 = e_{02} - e_{13} = \frac{1}{2}(s_0 + s_2 - s_1 - s_3)$, $D_3 = e_{03} - e_{12} = \frac{1}{2}(s_0 + s_3 - s_1 - s_2)$. Setting $\alpha_1 = q_2 q_3 + q_0 q_1$, $\alpha_2 = q_1 q_3 + q_0 q_2$, $\alpha_3 = q_1 q_2 + q_0 q_3$, $\bar\alpha = \frac{1}{3}(\alpha_1 + \alpha_2 + \alpha_3)$, and $\beta_1 = q_2 q_3 - q_0 q_1$, $\beta_2 = q_1 q_3 - q_0 q_2$, $\beta_3 = q_1 q_2 - q_0 q_3$, direct polynomial expansion verifies the exact complete-the-square identity (\id{P4\_eq\_lbFree\_add\_squares}):
+\[
+  P_W\!\Bigl(\frac{\zeta}{c}\Bigr)
+  \;=\; \mathrm{lb}_{\mathrm{free}}(u; \zeta)
+      + \frac{\zeta^2}{4}\sum_{m=1}^3 \Bigl(S_m - \frac{S}{3} - \frac{\alpha_m - \bar\alpha}{\zeta}\Bigr)^{\!2},
+\]
+where $\mathrm{lb}_{\mathrm{free}}(u; \zeta)$ depends solely on the nine variables $u \in [0, 1]^9$:
+\begin{align*}
+  \mathrm{lb}_{\mathrm{free}}(u; \zeta)
+  &= q_0 q_1 q_2 q_3 + \frac{\zeta^2}{12} S^2 - \frac{\zeta}{2}\bar\alpha S - \frac{1}{4}\sum_{m=1}^3(\alpha_m - \bar\alpha)^2 \\
+  &\quad - \frac{\zeta^2}{4}\sum_{m=1}^3 D_m^2 - \frac{\zeta}{2}\sum_{m=1}^3 \beta_m D_m - \zeta\sum_{k=0}^3 \mathrm{tri}_k q_k - \zeta x.
+\end{align*}
+Let $L_0, \dots, L_{18}$ denote the 19 affine forms $\{1, u_0, \dots, u_8, p_0, \dots, p_3, d_0, \dots, d_3, h_0\}$, each nonnegative on Regime~2, and let $B_0, \dots, B_{15}$ be $\{1, u_0, \dots, u_8, q_0 q_1, \dots, q_2 q_3\}$. In \id{ColoringChannels/\allowbreak T4Regime2Data.lean} and \id{T4Regime2Cert.lean}, we exhibit four integer combinations $f_r = 10^{-3}\sum_{\ell=0}^{15} a_{r,\ell} B_\ell$ ($1 \le r \le 4$) and 715 strictly positive integer weights $c_{a,b,c,d}$ ($0 \le a,b,c,d \le 18$) forming $H(u) = 10^{-6}\sum c_{a,b,c,d} L_a L_b L_c L_d \ge 0$ (evaluated via four-level Horner nesting in a fixed-depth binary-tree base-5 integer polynomial representation \id{Poly9}), such that the remainder $R(u) = \mathrm{lb}_{\mathrm{free}}(u; 267/500) - \sum_{r=1}^4 f_r(u)^2 - H(u)$ has exact constant-minus-negative-monomial margin
+\[
+  R(0) - \sum_{m \ne 0,\, R_m < 0} (-R_m) \;=\; \frac{20338712632371}{15625000000000000} \;>\; 0.
+\]
+Since $0 \le u_i \le 1$ implies $u^m \ge 0$ and $1 - u^m \ge 0$ for every monomial $m$ in $u_0, \dots, u_8$, writing $R(u) = \mathrm{NET\_MARGIN} + \sum_{R_m > 0} R_m u^m + \sum_{R_m < 0} (-R_m)(1 - u^m)$ gives $P_W(267/(500c)) \ge \mathrm{lb}_{\mathrm{free}}(u; 267/500) \ge \mathrm{NET\_MARGIN} > 0$. By Lemma~\ref{lem:t4mono}(iii), $Z_4(267/(500c)) > 0$ implies $\theta_W < 500c/267 < \ThSun(4, c)$.
+\end{proof}
+
+\begin{theorem}[Main Theorem 1: Full resolution of Conjecture~VII.14 for $t = 4, \forall c \ge 2$; \id{MainTheorem1\_Prop}]\label{thm:main1}
+For every integer $c \ge 2$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item Every valid coloring profile $\bI \in \cP_c^{(4)}$ and every valid discrete weight profile $W \in \mathcal{W}_c^{(4)}$ satisfies $\theta_{\bI} \le \ThSun(4, c)$ and $\theta_W \le \ThSun(4, c)$, with equality if and only if the profile is a uniform sunflower with core $x \in X_{\sun}(4, c)$.
+  \item $\Theta(4, c) = \ThSun(4, c)$, and $X_{\sun}(4, c)$ is nonempty with $1 \le x \le c - 1$ for every $x \in X_{\sun}(4, c)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $c \ge 3$, every valid $W \in \mathcal{W}_c^{(4)}$ falls into either Regime~1 ($\max_j r_j \le c/2$, Lemma~\ref{lem:t4r1}) or Regime~2 ($\max_j r_j \ge c/2$, Lemma~\ref{lem:t4r2}, which strictly excludes equality even for sunflowers with $x \ge c/2$). For $c = 2$, exact enumeration in \id{T4Regime1.lean} (\id{t4\_c2\_complete}) partitions all $139$ valid integer profiles in $\mathcal{W}_2^{(4)}$ into the $3$ uniform sunflowers ($x \in \{0, 1, 2\}$) and $136$ non-sunflowers; at $z = 7/25$, $P_{\sun}(4, 2; 1; 7/25) = -4399/390625 < 0$ (so $\ThSun(4, 2)^{-1} < 7/25$), every edge price satisfies $y_{ij}(7/25) \le 14/25 < 1$, and every non-sunflower satisfies $25^4 P_W(7/25) \ge 10350 > 0$ ($\min P_W(7/25) = 414/15625 > 0$), giving $\theta_W < 25/7 < \ThSun(4, 2)$ strictly without invoking~\cite{gubarev2018}. Passing from $\mathcal{W}_c^{(4)}$ to $\cP_c^{(4)}$ via Proposition~\ref{prop:foundation}(i) and realizing every $x \in X_{\sun}(4, c) \subseteq [1, c - 1]$ as a valid distinct-subset coloring profile via \id{mkUniformSunflowerProfile} completes the proof.
+\end{proof}
+
+% =====================================================================
+\section{Main Theorems 2A--2C: \texorpdfstring{$(k-1)$}{(k-1)} Coloring-Telescoping, Open Problem~\#2, and Sharp Universal Constants}\label{sec:main2}
+
+\paragraph{Proof idea.}
+In \cite[Lemma~D.4]{bariffi2026}, splitting signatures into small ($|J| \le k$) and large ($|J| \ge k + 1$) incurred a factor $(1 - \zeta)^{-k}$ because each small signature $J$ removed up to $k$ vertices from $U$. Deleting a single color $j \in U$ first reduces the remaining subset to $U \setminus \{j\}$, so any signature $J \ni j$ with $|J| \le k$ removes at most $k - 1$ \emph{additional} colors from $U \setminus \{j\}$ (Part~Q). Quantifying the subsequent large-signature induction universally over all $U \subseteq [t]$ (Part~R) replaces $(1 - \zeta)^{-k}$ by $(1 - \zeta)^{-(k - 1)}$. Pairing this sharpened lemma with universal upper bounds on $t\zint(t, c)$ resolves Section~VIII Open Problem~\#2 and tightens all real-core and integer-core constants simultaneously.
+
+\begin{theorem}[Main Theorem 2A: Sharpened $(k - 1)$ Coloring-Telescoping Split-Shearer Lemma; \id{MainTheorem2A\_Prop}]\label{thm:main2A}
+Let $t \ge 2$, $1 \le k \le t - 1$, $c > 0$, $\zeta \in (0, 1)$, and let $W \in \mathcal{W}_c^{(t),\R}$ be valid. Define the truncated small-signature weight $w^{\le k}_J = w_J \mathbf{1}_{|J| \le k}$.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Part~Q: Single-coloring deletion)} For every $0 \le z \le \frac{\zeta}{c}(1 - \zeta)^{k-1}$ and every $U \subseteq [t]$, $P_U^{w^{\le k}}(z) > 0$, and for every $j \in U$,
+  \[
+    1 - \frac{\deg^{\le k}(j)}{c}\,\zeta \;\le\; \frac{P_U^{w^{\le k}}(z)}{P_{U \setminus \{j\}}^{w^{\le k}}(z)},
+    \qquad \deg^{\le k}(j) := \sum_{J \ni j} w^{\le k}_J.
+  \]
+  \item \emph{(Part~R: Split-Shearer bound)} If $F_t\bigl(t, r_j^{>k}/c, \zeta\bigr) \le 1$ for every $j \in [t]$, where $r_j^{>k} = \sum_{J \ni j,\, |J| \ge k+1} w_J$, then
+  \[
+    \theta_W \;\le\; \max\bigl\{(1 - \zeta)^{-(k-1)},\, M_{k+1}(t, \zeta),\, 1\bigr\} \cdot \frac{c}{\zeta}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i)~We proceed by strong induction on $|U|$. For $U = \emptyset$, $P_\emptyset^{w^{\le k}}(z) = 1 > 0$ vacuously. Given nonempty $U \subseteq [t]$ and $j \in U$, assume the claim holds on all strict subsets $V \subsetneq U$. Expanding $P_U^{w^{\le k}}(z)$ by the unique signature $J \subseteq U$ containing $j$ (or its absence) gives
+\[
+  \frac{P_U^{w^{\le k}}(z)}{P_{U \setminus \{j\}}^{w^{\le k}}(z)}
+  \;=\; 1 - z \sum_{\substack{J \subseteq U \\ j \in J,\, |J| \le k}} w_J \frac{P_{U \setminus J}^{w^{\le k}}(z)}{P_{U \setminus \{j\}}^{w^{\le k}}(z)}.
+\]
+For each $J \subseteq U$ with $j \in J$ and $|J| \le k$, set $S = J \setminus \{j\} \subseteq U \setminus \{j\}$; then $|S| = |J| - 1 \le k - 1$. Repeatedly applying the inductive ratio bound to remove the elements of $S$ one by one from $U \setminus \{j\}$ telescopes to
+\[
+  \frac{P_{U \setminus \{j\}}^{w^{\le k}}(z)}{P_{U \setminus J}^{w^{\le k}}(z)}
+  \;\ge\; \prod_{i \in S} \Bigl(1 - \frac{\deg^{\le k}(i)}{c}\,\zeta\Bigr)
+  \;\ge\; (1 - \zeta)^{|S|} \;\ge\; (1 - \zeta)^{k - 1},
+\]
+since $\deg^{\le k}(i) \le c$ and $0 < 1 - \zeta < 1$. Substituting $z \le \frac{\zeta}{c}(1 - \zeta)^{k-1}$ yields
+\[
+  \frac{P_U^{w^{\le k}}(z)}{P_{U \setminus \{j\}}^{w^{\le k}}(z)}
+  \;\ge\; 1 - \frac{\zeta}{c} \sum_{\substack{J \subseteq U \\ j \in J,\, |J| \le k}} w_J
+  \;\ge\; 1 - \frac{\deg^{\le k}(j)}{c}\,\zeta \;>\; 0,
+\]
+and multiplying by $P_{U \setminus \{j\}}^{w^{\le k}}(z) > 0$ gives $P_U^{w^{\le k}}(z) > 0$.
+
+(ii)~Let $C = \max\{(1 - \zeta)^{-(k-1)}, M_{k+1}(t, \zeta), 1\}$ and $z_0 = \frac{\zeta}{C c}$. For any $z \in [0, z_0]$, we have $z \le \frac{\zeta}{c}(1 - \zeta)^{k-1}$, so Part~Q supplies $P_U^{w^{\le k}}(z) > 0$ and the ratio bound $1 - \frac{\deg^{\le k}(j)}{c}\zeta \le P_U^{w^{\le k}}(z)/P_{U \setminus \{j\}}^{w^{\le k}}(z)$ for all $U \subseteq [t]$ and $j \in U$. Write $\mathcal{S} = w^{\le k}$ and order the large signatures $\mathcal{B} = \{K \subseteq [t] : |K| \ge k + 1\}$, adding them one by one to $\mathcal{S}$. By induction on $|\mathcal{B}'|$ (universally over all $U \subseteq [t]$), we maintain $P_U^{\mathcal{S}\cup\mathcal{B}'}(z) > 0$ and the exact universal lower bound
+\[
+  P_U^{\mathcal{S}\cup\mathcal{B}'}(z)
+  \;\ge\; \Bigl(1 - \sum_{\substack{K \in \mathcal{B}' \\ K \subseteq U}} \gamma_K\Bigr) P_U^{\mathcal{S}}(z),
+  \qquad
+  \gamma_K := w_K z \prod_{j \in K} \Bigl(1 - \Bigl(1 - \frac{r_j^{>k}}{c}\Bigr)\zeta\Bigr)^{-1}.
+\]
+At each insertion of $K$ into $\mathcal{B}'$, Shearer monotonicity (\id{sigPolyOn\_shearer\_mono}) yields $P_{U\setminus K}^{\mathcal{S}\cup\mathcal{B}'}(z) \le P_{U\setminus K}^{\mathcal{S}}(z)$, while Part~Q telescoping gives $P_U^{\mathcal{S}}(z) / P_{U\setminus K}^{\mathcal{S}}(z) \ge \prod_{j \in K} (1 - \frac{\deg^{\le k}(j)}{c}\zeta) = \prod_{j \in K}(1 - (1 - r_j^{>k}/c)\zeta)$ (since $\deg^{\le k}(j) = c - r_j^{>k}$). Applying weighted AM--GM to $\prod_{j \in K}(1 - (1 - u_j)\zeta)^{-1}$ (with $u_j = r_j^{>k}/c$) and using discrete log-convexity of $b \mapsto F_b(t, u_j, \zeta)$ on $[k + 1, t]$ (bounded at the endpoints by $M_{k+1}(t, \zeta) \le C$ and $F_t(t, u_j, \zeta) \le 1 \le C$) ensures $\sum_{K \in \mathcal{B}} \gamma_K < 1$ for $z < z_0$ (and $\le 1$ at $z_0$ after splitting $z < z_0$ strictly). Hence $P_W(z) > 0$ on $[0, z_0)$, proving $\theta_W \le z_0^{-1} = C c/\zeta$.
+\end{proof}
+
+\begin{theorem}[Main Theorem 2B: Section~VIII Open Problem~\#2; \id{MainTheorem2B\_Prop}]\label{thm:main2B}
+The normalized integer-core root $\zint(t, c) = c/\ThSun(t, c)$ and global optimum $\Theta(t, c)$ satisfy:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item For all $t \ge 3$, $c \ge 2$ with $c - 1 \le e(1 + \ln t)$: $t\zint(t, c) < \frac{c}{c - 1}(1 + \ln t)$.
+  \item For all $t \ge 3$, $c \ge 3$: $t\zint(t, c) \le \frac{3}{2}(1 + \ln t)$; for $t \ge 55$, $c \ge 3$: $t\zint(t, c) \le \frac{3}{2}\ln t$; and for $t \ge 3$, $c = 2$: $t\zint(t, 2) \le 2\ln t$.
+  \item Whenever $t \ge 3$, $c \ge 2$, $c - 1 \le e(1 + \ln t)$, and $B := \frac{c}{c - 1}(1 + \ln t)$ satisfies $(B + 1)B \le t$,
+  \[
+    \Theta(t, c) \;\le\; \Bigl(1 - \frac{B}{t}\Bigr)^{-(B - 1)} \ThSun(t, c).
+  \]
+  In particular, this explicit bound holds with $B = \frac{3}{2}(1 + \ln t)$ for all $t \ge 81, c \ge 3$, and with $B = 2(1 + \ln t)$ for all $t \ge 169, c = 2$.
+  \item For every fixed integer $c \ge 2$, $\lim_{t \to \infty} \Theta(t, c)/\ThSun(t, c) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i)~Test the integer core $x = 1$ at $z_1 = \frac{1 + \ln t}{(c - 1)t}$: under $c - 1 \le e(1 + \ln t)$, one has $(c - 1)z_1 = \frac{1 + \ln t}{t} < 1$ and
+\[
+  (1 - (c - 1)z_1)^t \;<\; e^{-t(c-1)z_1} \;=\; \frac{1}{et} \;\le\; \frac{1 + \ln t}{(c - 1)t} \;=\; z_1,
+\]
+so $P_{\sun}(t, c; 1; z_1) < 0$, yielding $\ThSun(t, c)^{-1} < z_1$ and $t\zint(t, c) = tc/\ThSun(t, c) < \frac{c}{c-1}(1 + \ln t)$.
+
+(ii)~Testing an integer core $x \in [1, c - 1]$ at $z = B/(ct)$ with $(1 - x/c)B \le t$ gives $P_{\sun}(t, c; x; z) < 0$ (and hence $t\zint(t, c) < B$) whenever $e^{Bx/c}/(Bx/c) \le e^B / t$, since $(1 - (1 - x/c)B/t)^t < e^{-(1 - x/c)B} \le x B/(ct) = xz$. For $t \ge 3, c \ge 3$ with $B = \frac{3}{2}(1 + \ln t)$: if $c - 1 \le e(1 + \ln t)$, then (i) directly gives $t\zint(t, c) < \frac{c}{c - 1}(1 + \ln t) \le B$; if instead $c - 1 > e(1 + \ln t)$ (so $c > B > 3$), take $x = \lceil c/B \rceil \in [1, c - 1]$, which satisfies $1 \le Bx/c \le 2$ and $e^{Bx/c}/(Bx/c) \le e^2 \le e^{3/2}\sqrt{t} = e^B / t$ (as $t \ge 3 > e$). For $t \ge 55, c \ge 3$ with $B = \frac{3}{2}\ln t$ (note $e^4 < 55 \implies \ln t > 4$, $B > 6$, and $e^B / t = \sqrt{t} > e^2$): when $c \le B$, set $x = 1$, so $1 \le B/c \le \frac{1}{2}\ln t$ and monotonicity of $u \mapsto e^u/u$ on $[1, \infty)$ yields $e^{B/c}/(B/c) \le \sqrt{t}/(\frac{1}{2}\ln t) \le \sqrt{t} = e^B/t$; when $c > B$, set $x = \lceil c/B \rceil \in [1, c - 1]$, so $1 \le Bx/c \le 2$ and $e^{Bx/c}/(Bx/c) \le e^2 < \sqrt{t} = e^B/t$. Finally, for $c = 2$ and $t \ge 3$, setting $x = 1$ at $z = \frac{\ln t}{t}$ gives $(1 - \frac{\ln t}{t})^t < t^{-1} < \frac{\ln t}{t}$ (since $\ln 3 > 1$), proving $t\zint(t, 2) \le 2\ln t$.
+
+(iii)~Apply Theorem~\ref{thm:main2A}(ii) with $\zeta = \zint(t, c)$ and $k = \lfloor B \rfloor \ge 1$ (so $k \le B$ and $k + 1 > B$). Because $t\zeta \le B < k + 1$ and $(k + 1)\zeta \le (B + 1)B/t \le 1$, Lemma~D.2 gives $M_{k+1}(t, \zeta) = \frac{t\zeta}{k + 1} \le \frac{B}{k + 1} < 1$, while Proposition~\ref{prop:foundation}(iii) (integer Lemma~VII.4) ensures $F_t(t, r_j^{>k}/c, \zeta) \le 1$ on every valid integer weight profile. Hence $\theta_W \le (1 - \zeta)^{-(k - 1)}\ThSun(t, c) \le (1 - B/t)^{-(B - 1)}\ThSun(t, c)$. The explicit cutoffs $t \ge 81$ ($c \ge 3$) and $t \ge 169$ ($c = 2$) verify $(B + 1)B \le t$ directly.
+
+(iv)~Fix $c \ge 2$. Since $\ThSun(t, c) \le \Theta(t, c)$ and for all sufficiently large $t$ we have $c - 1 \le e(1 + \ln t)$ and $(B + 1)B \le t$, part~(iii) squeezes $1 \le \Theta(t, c)/\ThSun(t, c) \le (1 - B/t)^{-(B - 1)}$. Since $B = O(\ln t)$, $-(B - 1)\ln(1 - B/t) = O((\ln t)^2/t) \to 0$ as $t \to \infty$, proving $\lim_{t \to \infty}\Theta(t, c)/\ThSun(t, c) = 1$.
+\end{proof}
+
+\begin{theorem}[Main Theorem 2C: Sharp universal constants; \id{MainTheorem2C\_Prop}]\label{thm:main2C}
+The following sharp non-asymptotic bounds hold unconditionally:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Real-core sharpening of Theorem~VII.9)} For all $t \ge 3, c \ge 2$ and every valid $W \in \mathcal{W}_c^{(t),\R}$, $\theta_W \le \frac{1461}{1000}\,\ThSunR(t, c)$, and hence $\Theta(t, c) \le \frac{1461}{1000}\,\ThSunR(t, c)$.
+  \item \emph{(Asymptotic exponent sharpening)} For all $t \ge 25, c \ge 2$, $\Theta(t, c) \le \bigl(1 - \frac{1 + \ln t}{t}\bigr)^{-\ln t}\ThSunR(t, c)$.
+  \item \emph{(Universal integer-core constants)} For all $t \ge 3, c \ge 3$, $\Theta(t, c) \le \frac{1473}{1000}\,\ThSun(t, c)$; and self-contained (without~\cite{gubarev2018}), for all $t \ge 3$, $\Theta(t, 2) \le \frac{1542}{1000}\,\ThSun(t, 2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $M_b(t, \zeta)$ is nondecreasing in $\zeta \in (0, 1)$ for every $b \ge 2$ (\id{M\_b\_mono\_zeta}), Theorem~\ref{thm:main2A}(ii) transfers directly from the exact root $\zeta_t^*$ (or $\zint(t, c)$) to any rational upper bound $q \ge \zeta$ whenever $\max\{(1 - q)^{-(k-1)}, M_{k+1}(t, q), 1\} \le C$. Taking the sharpened threshold $b = \lceil B/C \rceil$ ($k = b - 1$), which permits $M_b \le C$ rather than $M_b \le 1$, a single unified analytic tail lemma (\id{kappa\_analytic\_tail}) closes all three infinite regimes simultaneously: $t \ge 30$ for real $1.461$ (with $k = 2$ on $t \in [11, 29]$ and a pure-$\N$ rational table on $t \in [3, 10]$), $t \ge 55$ for integer $c \ge 3$ $1.473$ (with a pure-$\N$ convexity-window checker on $t \in [3, 54]$), and $t \ge 50$ for standalone $c = 2$ $1.542$ (using the sharpened bound $t\zint(t, 2) < 2(\ln t - \ln\ln t + \frac{1}{2})$ to shrink the finite table to $t \in [3, 27]$ plus $k = 3$ on $[28, 49]$). For part~(ii), taking $k = \lfloor 1 + \ln t \rfloor$ at $t \ge 25$ gives $k - 1 \le \ln t$, $k + 1 > 1 + \ln t$, and $(k + 1)\zeta_t^* \le 1$, so $M_{k+1}(t, \zeta_t^*) < 1$ and Theorem~\ref{thm:main2A}(ii) yields $(1 - \zeta_t^*)^{-(k-1)} \le (1 - \frac{1+\ln t}{t})^{-\ln t}$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Comparison of universal capacity bounds against Bariffi et al.~\cite{bariffi2026}.}\label{tab:kappa}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+\toprule
+Regime & Bariffi et al.~\cite{bariffi2026} & This Work (Lean~4.36.0 Verified) \\
+\midrule
+Real core, $\forall t \ge 3, c \ge 2$ & $\le 1.695\,\ThSunR(t, c)$ (Thm.~VII.9) & $\le 1.461\,\ThSunR(t, c)$ (Thm.~\ref{thm:main2C}(i)) \\
+Real core, $\forall t \ge 25, c \ge 2$ & $\le (1 - \frac{1+\ln t}{t})^{-(1+\ln t)}\ThSunR$ & $\le (1 - \frac{1+\ln t}{t})^{-\ln t}\ThSunR$ (Thm.~\ref{thm:main2C}(ii)) \\
+Integer core, $\forall t \ge 3, c \ge 3$ & Open (Section~VIII OP~\#2) & $\le 1.473\,\ThSun(t, c)$ (Thm.~\ref{thm:main2C}(iii)) \\
+Integer core, $\forall t \ge 3, c = 2$ & $= \ThSun(t, 2)$ via Gubarev~\cite{gubarev2018} & $\le 1.542\,\ThSun(t, 2)$ self-contained (Thm.~\ref{thm:main2C}(iii)) \\
+Fixed $c \ge 2$, $t \to \infty$ & Open (Section~VIII OP~\#2) & $\Theta(t, c)/\ThSun(t, c) \to 1$ with explicit rates (Thm.~\ref{thm:main2B}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Main Theorem 3: Exact Derivative-Free Spectral Theory of General Uniform Paths}\label{sec:main3}
+
+Following \cite[Proposition~VI.4]{bariffi2026}, for $c > 0$ and $0 < x \le c/2$, define the path recurrence $D_0(z) = 1$, $D_1(z) = 1 - (c - 2x)z$, $D_{k+2}(z) = (1 - (c - 2x)z)D_{k+1}(z) - xz D_k(z)$, the cycle polynomial $P_{\cyc}(t, c; x; z) = D_t(z) - xz D_{t-2}(z)$, and the uniform path polynomial
+\[
+  P_{\unip}(t, c; x; z) \;=\; D_t(z) - 2xz D_{t-1}(z) + (xz)^2 D_{t-2}(z).
+\]
+For $\phi \in [0, \pi/2)$, define the spectral dispersion curve, secular ratio, and secular function:
+\[
+  \Psi(c, x; \phi) = \bigl(\sqrt{x}\cos\phi + \sqrt{c - x(1 + \sin^2\phi)}\bigr)^2,
+  \qquad
+  r(\phi) = \sqrt{\frac{x}{\Psi(c, x; \phi)}},
+\]
+\[
+  E_t(\phi) := \sin((t + 1)\phi) - 2 r(\phi)\sin(t\phi) + r(\phi)^2\sin((t - 1)\phi) \qquad (\id{unipSecularEq}).
+\]
+
+\paragraph{Proof idea.}
+First, an elementary inductive lower bound on $D_k(z)$ proves that $D_t$, $P_{\cyc}$, and $P_{\unip}$ remain strictly positive on the entire hyperbolic band $[0, (\sqrt{x} + \sqrt{c - x})^{-2}]$, ruling out hyperbolic edge states. Second, substituting $z = \Psi(c, x; \phi)^{-1}$ transforms $D_k$, $P_{\cyc}$, and $P_{\unip}$ into exact Chebyshev trigonometric expressions with $r(\phi) \le (2\cos\phi)^{-1}$ (equality iff $2x = c$). Third, the exact identity $4\cos^2\phi \cdot f((2\cos\phi)^{-1}; \phi) = \sin((t+3)\phi)$ forces the first positive root angle into $[\frac{\pi}{t+3}, \frac{\pi}{t+1})$, and two-variable monotonicity of $G(r, \phi) = (1 + r^2)\cos\phi - 2r + (1 - r^2)\sin\phi\cot(t\phi)$ establishes uniqueness without calculus.
+
+\begin{lemma}[No hyperbolic edge state and Chebyshev representation]\label{lem:unip_cheb}
+Let $t \ge 3$ and $0 < x \le c/2$, and set $z_{\mathrm{edge}} = (\sqrt{x} + \sqrt{c - x})^{-2}$.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item For every $z \in [0, z_{\mathrm{edge}}]$, setting $\gamma = \sqrt{xz} \le \frac{\sqrt{x}}{\sqrt{x} + \sqrt{c - x}} \le \frac{1}{2}$, we have $D_k(z) \ge (k + 1)\gamma^k$ for all $k \ge 0$, and $D_t(z), P_{\cyc}(t,c;x;z), P_{\unip}(t,c;x;z) > 0$.
+  \item The map $\phi \mapsto \Psi(c, x; \phi)$ is strictly decreasing on $[0, \pi/2)$ with $\Psi(c, x; 0) = z_{\mathrm{edge}}^{-1}$. For $\phi \in (0, \pi/2)$ and $z = \Psi(c, x; \phi)^{-1}$, we have $1 - (c - 2x)z = 2 r(\phi)\cos\phi$, $0 < r(\phi) \le (2\cos\phi)^{-1}$ (equality iff $2x = c$), and
+  \begin{align*}
+    D_k(z) &= r(\phi)^k \frac{\sin((k+1)\phi)}{\sin\phi}, \qquad
+    P_{\cyc}(t,c;x;z) = 2 r(\phi)^t \cos(t\phi), \\
+    P_{\unip}(t,c;x;z) &= r(\phi)^t \frac{E_t(\phi)}{\sin\phi}.
+  \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~On $[0, z_{\mathrm{edge}}]$, $(c - 2x)z = (c - x)z - xz$ and $\sqrt{c - x}\sqrt{z} + \sqrt{x}\sqrt{z} \le 1$, so $1 - (c - 2x)z = 1 - (\sqrt{c-x}\sqrt{z})^2 + \gamma^2 \ge 1 - (1 - \gamma)^2 + \gamma^2 = 2\gamma$. By induction, $D_0(z) = 1$, $D_1(z) \ge 2\gamma$, and $D_{k+1}(z) - \gamma D_k(z) \ge \gamma(D_k(z) - \gamma D_{k-1}(z)) \ge \gamma^{k+1}$, giving $D_k(z) \ge (k + 1)\gamma^k > 0$ and $D_k(z) \ge \gamma D_{k-1}(z) + \gamma^k$. Hence, for $z \in (0, z_{\mathrm{edge}}]$ (so $\gamma > 0$), $P_{\cyc}(z) = (D_t(z) - \gamma D_{t-1}(z)) + \gamma(D_{t-1}(z) - \gamma D_{t-2}(z)) \ge 2\gamma^t > 0$ and $P_{\unip}(z) = (D_t(z) - \gamma D_{t-1}(z)) + \gamma(1 - 2\gamma) D_{t-1}(z) + \gamma^4 D_{t-2}(z) \ge \gamma^t + \gamma^4 D_{t-2}(z) > 0$ (using $\gamma \le 1/2$), while at $z = 0$ we have $D_t(0) = P_{\cyc}(0) = P_{\unip}(0) = 1 > 0$.
+
+(ii)~As $\phi$ increases on $[0, \pi/2)$, $\cos\phi$ decreases and $\sin^2\phi$ increases, so both square-root terms in $\Psi(c, x; \phi)$ decrease strictly; at $\phi = 0$, $\Psi = (\sqrt{x} + \sqrt{c - x})^2$. Letting $s = \sqrt{\Psi}$, we have $(s - \sqrt{x}\cos\phi)^2 = c - x(1 + \sin^2\phi)$, which simplifies to $s^2 - (c - 2x) = 2\sqrt{x}\,s\cos\phi$. Dividing by $s^2 = \Psi$ yields $1 - (c - 2x)z = 2 r(\phi)\cos\phi$. Since $c - 2x \ge 0$, $2 r(\phi)\cos\phi = 1 - (c - 2x)z \le 1$, with equality iff $2x = c$. Induction on $k$ using $2\cos\phi\sin((k+1)\phi) - \sin(k\phi) = \sin((k+2)\phi)$ yields $D_k(z) = r(\phi)^k\sin((k+1)\phi)/\sin\phi$, and substituting into $P_{\cyc}$ and $P_{\unip}$ gives the exact formulas.
+\end{proof}
+
+\begin{theorem}[Main Theorem 3: Complete spectral theory of general uniform paths; \id{MainTheorem3\_Prop}]\label{thm:main3}
+For every $t \ge 3$ and $c, x \in \R$ with $0 < x$ and $2x \le c$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item There exists a unique secular angle $\phi \in [\frac{\pi}{t+3}, \frac{\pi}{t+1})$ satisfying $E_t(\phi) = 0$.
+  \item For this unique angle $\phi$, $\theta_{\unip}(t,c;x) = \Psi(c,x;\phi)$, $\theta_{\pathm}(t,c;x) = \Psi(c,x;\frac{\pi}{t+1})$, $\theta_{\cyc}(t,c;x) = \Psi(c,x;\frac{\pi}{2t})$, and
+  \[
+    \theta_{\pathm}(t, c; x) < \theta_{\unip}(t, c; x) \le \Psi\!\Bigl(c, x; \frac{\pi}{t+3}\Bigr) \le \theta_{\cyc}(t, c; x),
+  \]
+  with $\theta_{\unip}(t,c;x) = \Psi(c,x;\frac{\pi}{t+3}) \iff 2x = c$, and $\theta_{\unip}(t,c;x) < \theta_{\cyc}(t,c;x)$ whenever $t \ge 4$ or $2x < c$.
+  \item For every fixed $0 < x \le c/2$, $\lim_{t \to \infty} \theta_{\unip}(t, c; x) = (\sqrt{x} + \sqrt{c - x})^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Define $f_t(\phi, r) = \sin((t + 1)\phi) - 2r\sin(t\phi) + r^2\sin((t - 1)\phi)$. Direct product-to-sum reduction gives the exact algebraic identity (\id{secularQuad\_at\_half\_sec}):
+\begin{align*}
+  4\cos^2\phi \cdot f_t\!\Bigl(\phi, \frac{1}{2\cos\phi}\Bigr)
+  &= 2\cos\phi\bigl(2\cos\phi\sin((t+1)\phi) - 2\sin(t\phi)\bigr) + \sin((t-1)\phi) \\
+  &= 2\cos\phi\bigl(\sin((t+2)\phi) - \sin(t\phi)\bigr) + \sin((t-1)\phi)
+   = \sin((t + 3)\phi).
+\end{align*}
+For $\phi \in (0, \frac{\pi}{t+1})$, $\sin(t\phi) > 0$ and $\frac{\partial}{\partial r} f_t(\phi, r) = -2(\sin(t\phi) - r\sin((t-1)\phi)) < 0$ on $r \in [0, (2\cos\phi)^{-1}]$ (since $2\cos\phi\sin(t\phi) - \sin((t-1)\phi) = \sin((t+1)\phi) > 0$), so $r \mapsto f_t(\phi, r)$ is strictly decreasing.
+
+On $(0, \frac{\pi}{t+3})$, $\sin((t+3)\phi) > 0$, hence $E_t(\phi) = f_t(\phi, r(\phi)) \ge f_t(\phi, (2\cos\phi)^{-1}) > 0$. At $\phi_{\mathrm{lo}} = \frac{\pi}{t+3}$, $f_t(\phi_{\mathrm{lo}}, (2\cos\phi_{\mathrm{lo}})^{-1}) = 0$, so $E_t(\phi_{\mathrm{lo}}) \ge 0$ with equality iff $r(\phi_{\mathrm{lo}}) = (2\cos\phi_{\mathrm{lo}})^{-1} \iff 2x = c$. At $\phi_{\mathrm{hi}} = \frac{\pi}{t+1}$, $\sin((t+1)\phi_{\mathrm{hi}}) = 0$ and $\sin((t-1)\phi_{\mathrm{hi}}) = \sin(2\phi_{\mathrm{hi}}) = 2\cos\phi_{\mathrm{hi}}\sin\phi_{\mathrm{hi}}$, while $\sin(t\phi_{\mathrm{hi}}) = \sin\phi_{\mathrm{hi}} > 0$, yielding $E_t(\phi_{\mathrm{hi}}) = -2r(\phi_{\mathrm{hi}})\sin\phi_{\mathrm{hi}}(1 - r(\phi_{\mathrm{hi}})\cos\phi_{\mathrm{hi}}) < 0$ (as $r\cos\phi \le 1/2$). By the Intermediate Value Theorem, a root $\phi \in [\phi_{\mathrm{lo}}, \phi_{\mathrm{hi}})$ exists.
+
+To prove uniqueness without derivatives, factor $E_t(\phi) = \sin(t\phi)\,G(r(\phi), \phi)$ where
+\[
+  G(r, \phi) = (1 + r^2)\cos\phi - 2r + (1 - r^2)\sin\phi\cot(t\phi).
+\]
+For $\phi_1 < \phi_2$ in $[\frac{\pi}{t+3}, \frac{\pi}{t+1})$, we have $r(\phi_1) < r(\phi_2) \le (2\cos\phi_2)^{-1} < 1$ (since $\Psi$ is strictly decreasing), and $\frac{\pi}{2} \le t\phi_1 < t\phi_2 < \pi$ (for all $t \ge 3$, as $\frac{t}{t+3} \ge \frac{1}{2}$). First, $r \mapsto G(r, \phi)$ is strictly decreasing in $r$ (since $E_t$ is strictly decreasing in $r$ and $\sin(t\phi) > 0$), giving $G(r_2, \phi_2) < G(r_1, \phi_2)$. Second, on $[\frac{\pi}{t+3}, \frac{\pi}{t+1})$ we have $\cos\phi_2 < \cos\phi_1$, $\sin\phi_2 > \sin\phi_1 > 0$, and $\cot(t\phi_2) < \cot(t\phi_1) \le 0$, so $\sin\phi_2\cot(t\phi_2) < \sin\phi_1\cot(t\phi_1)$. Combining both steps gives $G(r_2, \phi_2) < G(r_1, \phi_1)$, proving strict monotonicity and uniqueness of $\phi \in [\phi_{\mathrm{lo}}, \phi_{\mathrm{hi}})$.
+
+By Lemma~\ref{lem:unip_cheb}, $P_{\unip}(z)$ is strictly positive on $[0, \Psi(\phi)^{-1})$ and vanishes at $\Psi(\phi)^{-1}$, so $\theta_{\unip} = \Psi(\phi)$. Similarly, the first positive roots of $D_t(z)$ and $P_{\cyc}(z)$ occur at $\frac{\pi}{t+1}$ and $\frac{\pi}{2t}$, giving $\theta_{\pathm} = \Psi(\frac{\pi}{t+1})$ and $\theta_{\cyc} = \Psi(\frac{\pi}{2t})$. Since $\frac{\pi}{2t} \le \frac{\pi}{t+3} \le \phi < \frac{\pi}{t+1}$ (with $\frac{\pi}{2t} < \frac{\pi}{t+3}$ iff $t \ge 4$) and $\Psi$ is strictly decreasing, all sandwich inequalities and equality criteria follow immediately. Finally, $\Psi(\frac{\pi}{t+1}) \to \Psi(0) = (\sqrt{x} + \sqrt{c - x})^2$ and $\Psi(\frac{\pi}{t+3}) \to \Psi(0)$ squeeze $\theta_{\unip}(t, c; x) \to (\sqrt{x} + \sqrt{c - x})^2$.
+\end{proof}
+
+\begin{corollary}[Analytic $\Theta(t^{-3})$ sandwich width]\label{cor:main3gap}
+For fixed $0 < x \le c/2$, the Taylor expansion of $\Psi(c, x; \phi)$ at $\phi = 0$ satisfies $\Psi(c, x; \phi) = (\sqrt{x} + \sqrt{c - x})^2 - (2x + c\sqrt{x/(c - x)})\phi^2 + O(\phi^4)$. Consequently, the closed-form sandwich in Theorem~\ref{thm:main3}(ii) has exact leading width
+\[
+  \Psi\!\Bigl(c, x; \frac{\pi}{t+3}\Bigr) - \Psi\!\Bigl(c, x; \frac{\pi}{t+1}\Bigr)
+  \;=\; \frac{4\pi^2}{t^3}\Bigl(2x + c\sqrt{\frac{x}{c - x}}\Bigr) + O(t^{-4}) \;=\; \Theta(t^{-3}).
+\]
+\end{corollary}
+
+\begin{remark}
+Theorem~\ref{thm:main3} formalizes the exact closed-form endpoints $\Psi(\frac{\pi}{t+1})$ and $\Psi(\frac{\pi}{t+3})$ and the exact limit $(\sqrt{x}+\sqrt{c-x})^2$ in Lean~4; Corollary~\ref{cor:main3gap} is an elementary analytic Taylor consequence of those exact formalized endpoints (documented in \id{REVIEW\_GUIDE.md} \S5).
+\end{remark}
+
+% =====================================================================
+\section{Main Theorems 4A--4B and Constructive Witnesses}\label{sec:main4}
+
+\paragraph{Proof idea.}
+For Theorem~\ref{thm:main4A}, perturbing $w_{\sun}^{\R}(t, c)$ within the $(2^t - t - 1)$-dimensional feasible polytope $\mathcal{W}_c^{(t),\R}$ produces a strictly positive first-order linear response $z^*(\frac{|J|}{t} - t^{-\frac{t-|J|}{t-1}}) > 0$ on every non-sunflower signature $2 \le |J| \le t - 1$ (equivalent to $t^{k-1} < k^{t-1}$), while pure core perturbations $\delta x$ incur a strictly positive second-order term $\binom{t}{2}(q^*)^{t-2}(z^*)^2(\delta x)^2 > 0$. Explicit cross-term absorption and derivative-free Lipschitz telescoping on $[0, z^*]$ isolate $w_{\sun}^{\R}(t, c)$ strictly. For Theorem~\ref{thm:main4B}, strict log-convexity of $b \mapsto F_b$ and strict Bernoulli resolve Case~1 ($b_0\zeta_0 \le 1$), while Case~2 ($b_0\zeta_0 > 1$) reduces to ten finite indices $t \in \{3,4,5,6,7,8,10,11,12,13\}$ certified by $M_{b_0}(\hat\zeta_t) < 1$.
+
+\begin{theorem}[Main Theorem 4A: Strict local optimality for $t \ge 3$; \id{MainTheorem4A\_Prop}]\label{thm:main4A}
+For every $t \ge 3$ and every $c > 0$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item For every integer $2 \le k < t$, $t^{k-1} < k^{t-1}$ and the first-order non-sunflower slope is strictly positive:
+  \[
+    \bigl(\ThSunR(t, c)\bigr)^{-1} \Bigl(\frac{k}{t} - t^{-\frac{t - k}{t - 1}}\Bigr) \;>\; 0.
+  \]
+  \item There exists $\varepsilon > 0$ such that every valid $W \in \mathcal{W}_c^{(t),\R}$ with $W \ne w_{\sun}^{\R}(t, c)$ and $|w_{[t]} - x_{\sun}^{\R}(t, c)| + \sum_{2 \le |J| \le t - 1} w_J < \varepsilon$ satisfies $\theta_W < \ThSunR(t, c)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i)~To prove $t^{k-1} < k^{t-1}$ for $2 \le k < t$, when $k = 2$ we have $t < 2^{t-1}$ for all $t \ge 3$ by induction; when $k \ge 3$, induction on $n \ge k$ uses $(1 + 1/n)^{k-1} \le e^{(k-1)/n} < e < 3 \le k$, so $(n + 1)^{k-1} < k n^{k-1}$, giving $t^{k-1} < k^{t-1}$ (base $t = k$: equality, step from $k$ to $k + 1$: strict). Taking $(t - 1)$-st roots yields $t^{\frac{k-1}{t-1}} < k$, hence $t^{-\frac{t-k}{t-1}} = t^{\frac{k-1}{t-1}} / t < k/t$. Since $(\ThSunR(t, c))^{-1} > 0$, the slope is strictly positive.
+
+(ii)~Set $z^* = (\ThSunR(t, c))^{-1}$, $x^* = x_{\sun}^{\R}(t, c)$, $q^* = 1 - (c - x^*)z^* = u_t^{-1} \in (0, 1)$, $\delta x = w_{[t]} - x^*$, and $S_{\mathrm{ns}} = \sum_{2 \le |J| \le t-1} w_J \ge 0$. Because $W$ is valid, $p_j = c - w_{[t]} - \sum_{J \ni j,\, 2 \le |J| \le t-1} w_J = (c - x^*) - \delta x - \eta_j$ where $\eta_j = \sum_{J \ni j,\, 2 \le |J| \le t-1} w_J \in [0, S_{\mathrm{ns}}]$, so $q_j(z^*) = q^* + z^*\delta x + z^*\eta_j$. Expanding $P_W(z^*) = \prod_{j=0}^{t-1} q_j(z^*) - z^* w_{[t]} - z^*\sum_{2 \le |J| \le t-1} w_J \prod_{j \notin J} q_j(z^*) + \sum_{|\cJ| \ge 2} \prod_{J \in \cJ}(-w_J z^*)\prod_{j \notin \bigcup \cJ} q_j(z^*)$ around $(q^*)^t - z^* x^* = 0$ and using the first-order optimality identity $t z^*(q^*)^{t-1} = z^*$ gives:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item the linear term in $\delta x$ cancels identically: $t(q^*)^{t-1}(z^*\delta x) - z^*\delta x = 0$;
+  \item the linear term in $w_J$ ($2 \le |J| \le t-1$) equals $w_J z^* \bigl(|J|(q^*)^{t-1} - (q^*)^{t-|J|}\bigr) = w_J z^* \bigl(\frac{|J|}{t} - t^{-\frac{t-|J|}{t-1}}\bigr) \ge c_{\min}(t)\, w_J$, where $c_{\min}(t) > 0$ by~(i);
+  \item the quadratic term in $\delta x$ equals $A_2(t)(\delta x)^2 := \binom{t}{2}(q^*)^{t-2}(z^*)^2(\delta x)^2 > 0$;
+  \item every remaining cross-term, cubic-or-higher $\delta x$ term, or multi-signature family ($|\cJ| \ge 2$) carries either $|\delta x|^3$ or a factor of $(|\delta x| + S_{\mathrm{ns}})S_{\mathrm{ns}}$ with explicit finite constants $K_1(t), K_2(t) > 0$.
+\end{itemize}
+Therefore, for $|\delta x| + S_{\mathrm{ns}} \in (0, \varepsilon_1)$ with $\varepsilon_1 = \min\{c_{\min}/(2 K_1), A_2/(2 K_2), \dots\}$, we obtain
+\[
+  P_W(z^*) \;\ge\; \frac{c_{\min}(t)}{2}\, S_{\mathrm{ns}} + \frac{A_2(t)}{2}\, (\delta x)^2 \;>\; 0
+\]
+(noting $W \ne w_{\sun}^{\R} \implies |\delta x| + S_{\mathrm{ns}} > 0$ by $W.\mathrm{Valid}$). Finally, for any $0 \le z_1 < z_2 \le z^*$, a derivative-free finite-difference Lipschitz bound gives $P_{w_{\sun}^{\R}}(z_1) - P_{w_{\sun}^{\R}}(z_2) \ge x^*(z_2 - z_1)$, while $|(P_W(z_1) - P_W(z_2)) - (P_{w_{\sun}^{\R}}(z_1) - P_{w_{\sun}^{\R}}(z_2))| \le L(t)(|\delta x| + S_{\mathrm{ns}})(z_2 - z_1)$. Choosing $\varepsilon = \min\{\varepsilon_1, x^*/(2 L(t))\}$ yields $P_W(z) \ge P_W(z^*) + \frac{1}{2}x^*(z^* - z) > 0$ for all $z \in [0, z^*]$, forcing $\rho(P_W) > z^*$ and $\theta_W < \ThSunR(t, c)$.
+\end{proof}
+
+\begin{theorem}[Main Theorem 4B: Strict upgrade of Theorem~VII.12; \id{MainTheorem4B\_Prop}]\label{thm:main4B}
+For all integers $t \ge 3, c \ge 3$, let $W \in \mathcal{W}_c^{(t)}$ (or $\bI \in \cP_c^{(t)}$) be valid such that every shared signature $J$ ($|J| \ge 2$) with $w_J > 0$ satisfies $|J| \ge \bsun(t, c) = \lceil t\zint(t, c) \rceil$. Then $\theta_W \le \ThSun(t, c)$; moreover, if there exists a non-sunflower shared signature $J^*$ ($2 \le |J^*| \le t - 1$, $w_{J^*} > 0$) satisfying at least one of
+\[
+  \text{\textup{(a)} } |J^*| > \bsun(t, c), \qquad
+  \text{\textup{(b)} } t\zint(t, c) < \bsun(t, c), \qquad
+  \text{\textup{(c)} } \exists j \in J^*,\, p_j > 0,
+\]
+then the strict inequality $\theta_W < \ThSun(t, c)$ holds.
+\end{theorem}
+
+\begin{proof}
+Set $b_0 = \bsun(t, c) \ge 2$, $z_0 = \ThSun(t, c)^{-1}$, and $\zeta_0 = \zint(t, c) = c z_0$. For every $z \in (0, z_0]$, weighted AM--GM gives $y_J(z) \le \sum_{j \in J} \frac{w_J}{r_j} \frac{1}{t} F_{|J|}(t, u_j, cz)$ ($u_j = r_j/c$). Since $b \mapsto F_b(t, u, \zeta)$ is strictly log-convex in $b$ (its second finite ratio $\frac{F_{b+1} F_{b-1}}{F_b^2} = \frac{b^2}{b^2 - 1} > 1$) and $F_t(t, u_j, \zeta_0) \le 1$ by integer Lemma~VII.4 (Proposition~\ref{prop:foundation}(iii)), the maximum of $F_b(t, u_j, \zeta_0)$ over $b \in [b_0, t]$ is attained at the endpoints $\{b_0, t\}$. We split into two exhaustive cases:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Case~1 ($b_0 \zeta_0 \le 1$):} Here $M_{b_0}(t, \zeta_0) = t\zeta_0 / b_0 \le 1$ (by definition of $b_0 = \lceil t\zeta_0 \rceil$), establishing $\sum_{|J|\ge 2} y_J(z_0) \le 1$ and $\theta_W \le \ThSun(t, c)$ via Proposition~\ref{prop:foundation}(iv). Under any of (a)--(c), strict inequality $F_{|J^*|}(t, u_j, \zeta_0) < 1$ holds for at least one $j \in J^*$: under (a), strict log-convexity on $b_0 < |J^*| < t$ gives $F_{|J^*|} < \max\{F_{b_0}, F_t\} \le 1$; under (b), $F_{b_0} \le t\zeta_0/b_0 < 1$; under (c), $u_j < 1$ implies $h = (1 - u_j)\zeta_0 > 0$, so strict Bernoulli $(1 - h)^{b_0} > 1 - b_0 h$ gives $F_{b_0}(t, u_j, \zeta_0) < \frac{t\zeta_0}{b_0} \le 1$.
+  \item \emph{Case~2 ($b_0 \zeta_0 > 1$):} By Theorem~\ref{thm:main2B}(ii) and the rational upper bounds $\hat\zeta_t$ in \id{KappaBounds.lean}, for $t = 9$ and every $t \ge 14$ we have $b_0 \zeta_0 \le 1$ uniformly across all $c \ge 3$ (e.g., for $t \ge 55$, $(1 + \frac{3}{2}\ln t)\frac{3\ln t}{2t} \le 0.767 < 1$). Thus Case~2 can occur only for the ten finite indices $t \in \{3, 4, 5, 6, 7, 8, 10, 11, 12, 13\}$, for every one of which \id{bSun\_mul\_zetaInt\_\allowbreak gt\_one\_imp\_M\_b\_lt\_one} certifies $M_{b_0}(t, \hat\zeta_t) < 1$ (with exact maximum $125/126 < 1$ at $t = 3, \hat\zeta_3 = 311/500$ in \id{KappaBounds.lean}, and $75/76 < 1$ at $\hat\zeta_3 = 31/50$ in \id{verify/checks.py}). Hence $F_{|J^*|}(t, u_j, \zeta_0) \le M_{b_0}(t, \zeta_0) < 1$ unconditionally.
+\end{itemize}
+In both cases, $\sum_{|J|\ge 2} y_J(z_0) < 1$, so Proposition~\ref{prop:foundation}(iv) gives $Z(z_0) > 0$ and therefore $P_W(z) > 0$ on $[0, z_0]$, yielding $\theta_W < z_0^{-1} = \ThSun(t, c)$.
+\end{proof}
+
+\begin{proposition}[Constructive non-vacuity witness suite \id{NV1}--\id{NV5}; \id{coloringChannels\_nvSuite}]\label{prop:nv}
+All five constructive witnesses are machine-checked in \id{LocalOptAndBlocks.lean} and \id{Master.lean}:
+\begin{enumerate}[label=(\textup{NV\arabic*}),leftmargin=*,itemsep=1.5pt]
+  \item At previously open $(t = 4, c = 11)$, an explicit valid uniform sunflower coloring profile attains $\ThSun(4, 11)$, while a valid triple-weighted non-sunflower achieves $\theta_W < \ThSun(4, 11)$.
+  \item At $(t = 3, c = 3, k = 1, \zeta = 1/2)$, $P_{[3]}^{w^{\le 1}}(1/6) = 8/27 > 0$; at $(t = 55, c = 3)$, $\ThSun(55, 3) \le \Theta(55, 3) \le 1.473\,\ThSun(55, 3)$ and $55\zint(55, 3) \le \frac{3}{2}\ln 55$.
+  \item At $(t = 3, c = 2, x = 1)$, $E_3(\pi/6) = 0$ and $\theta_{\unip} = \theta_{\cyc} = 3$; at $(t = 4, c = 5, x = 1)$, $\theta_{\pathm} < \theta_{\unip} < \Psi(5, 1; \pi/7) \le \theta_{\cyc}$ and $\theta_{\unip} < \theta_{\cyc}$.
+  \item At $(t = 5, k = 3, c = 1)$, $5^2 < 3^4$, the first-order slope is strictly positive, and an explicit valid perturbation $W \ne w_{\sun}^{\R}(5, 1)$ satisfies $\theta_W < \ThSunR(5, 1)$.
+  \item At $(t = 4, c = 4)$, $\bsun(4, 4) \le 3$ and a valid profile with $w_{\{0,1,2\}} = 1$ satisfies $|J| \ge \bsun(4, 4)$ for all active shared $J$ with $\theta_W < \ThSun(4, 4)$.
+\end{enumerate}
+\end{proposition}
+
+% =====================================================================
+\section{Formal Verification Architecture, Trust Base, Exact Python Verifier, and Open Boundaries}\label{sec:verification}
+
+\subsection{Lean~4.36.0 formalization and trust base}
+
+Every definition, lemma, and theorem above is formalized in Lean~4.36.0 against pinned Mathlib4~\id{v4.36.0} (commit \id{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) across ten strictly acyclic Lean~4.36 \id{module}-header declaration modules plus a 24-line zero-declaration thin root barrel \id{ColoringChannels.lean} (Table~\ref{tab:modules}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Standalone Lean~4.36.0 + Mathlib4 library structure (\texttt{ColoringChannels}).}\label{tab:modules}
+\begin{tabular}{@{}clrrr>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+\toprule
+\# & Module (\id{ColoringChannels/}) & Lines & Bytes & Pub./Tot. & Role \\
+\midrule
+0 & \id{Statement.lean} & 505 & 27,058 & 0 / 0 & Mathlib-only proof-free specification \\
+1 & \id{Foundation.lean} & 1,994 & 104,778 & 45 / 45 & Lem.~V.3, Lems.~VII.4--5, Lems.~D.1--2 \\
+2 & \id{T4Regime1.lean} & 1,166 & 64,578 & 10 / 19 & $t=4$ threshold, monotonicity, R1, $(4,2)$ \\
+3 & \id{T4Regime2Data.lean} & 704 & 35,121 & 5 / 5 & Pure-\id{Init} \id{Poly9} kernel \id{rfl} cert data \\
+4 & \id{T4Regime2Cert.lean} & 1,547 & 79,042 & 31 / 111 & 6-edge square completion, $S_4$, Thm.~1 \\
+5 & \id{ColoringTelescoping.lean} & 1,333 & 78,164 & 7 / 19 & $(k-1)$ Split-Shearer \& Open Prob.~\#2 \\
+6 & \id{KappaBounds.lean} & 1,535 & 88,434 & 5 / 39 & $1.461$/$-\ln t$/$1.473$/$1.542$ \& Case~2 \\
+7 & \id{UniformPaths.lean} & 1,008 & 58,661 & 1 / 25 & General uniform-path spectral theory \\
+8 & \id{LocalOptAndBlocks.lean} & 1,927 & 125,966 & 8 / 42 & Thms.~4A--4B \& \id{NV1}--\id{NV5} \\
+9 & \id{Master.lean} & 175 & 9,898 & 11 / 11 & All 8 specs, \id{NV1}--\id{NV5}, summary \\
+\midrule
+-- & \id{ColoringChannels.lean} & 24 & 1,007 & 0 / 0 & Zero-declaration thin root barrel \\
+\textbf{Tot.} & \textbf{10 modules + barrel} & \textbf{11,918} & \textbf{672,707} & \textbf{123 / 316} & \textbf{0 \id{sorry}, standard axioms only} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Trust base and audit scripts.}
+Human verification reduces entirely to inspecting the single proof-free specification file \id{ColoringChannels/\allowbreak Statement.lean} (505 lines, 27,058 bytes, 9 explicit \id{public import Mathlib.*} lines, full SHA-256 \id{3f9ea9a40fced512\allowbreak 2015f78d89480506\allowbreak 4ed8be9a63c165c6\allowbreak d18f988f2f95ee80}) alongside \id{REVIEW\_GUIDE.md}. The repository ships four automated fail-closed audit layers executed in CI (\id{.github/\allowbreak workflows/\allowbreak verify.yml}):
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt]
+  \item \id{scripts/\allowbreak check\_axioms.lean}: Tier~0 standalone \id{.olean} isolation of \id{ColoringChannels.\allowbreak Statement} (\id{trustLevel := 0, loadExts := false}; 0 own-package imports, 0 user theorems, 0 custom axioms); Tier~1a/1b/1c computability and choice-freedom audit across 27 computable definitions under standard Lean axioms, 7 strictly choice-free pure-\id{Init} \id{Poly9} definitions inside \id{[propext, Quot.sound]}, and 32 noncomputable specification definitions; Tier~2 audit across 78 principal theorems spanning all 9 proof modules strictly inside \id{[propext, Classical.choice, Quot.sound]} with \id{!isUnsafe}; and Tier~3 extended source guard across all 12 non-exempt \id{.lean} files blocking \id{unsafe}, \id{implemented\_by}, \id{extern}, \id{csimp}, \id{partial}, \id{initialize}, \id{run\_cmd}, \id{IO.}, \id{Lean.Elab}, \id{opaque}, \id{macro}, and \id{syntax}.
+  \item \id{scripts/\allowbreak specification\_checks.lean}: machine-checked positive examples, negative suboptimality traps, and compile-time specification locks (zero \id{IO.}).
+  \item Sequential independent kernel replay via \id{lake env leanchecker -v} across all 10 declaration modules.
+  \item \emph{Kernel resource budget disclosure:} \id{ColoringChannels/\allowbreak T4Regime2Data.lean} uses one explicit kernel \id{rfl} evaluation budget (\id{set\_option maxRecDepth 2000} and \id{set\_option maxHeartbeats 8000000} on \id{remP9\_margin\_pos\_check}) to evaluate the nine-variable degree-4 integer \id{Poly9} certificate strictly inside the Lean kernel (zero \id{native\_decide}). All other nine modules use zero \id{maxRecDepth} or \id{maxHeartbeats} overrides.
+\end{enumerate}
+
+\subsection{Standalone pure-stdlib Zero-Float Python verification and deviations}
+
+The companion verification suite in \id{verify/} (\id{primitives.py}, \id{checks.py}, \id{verify\_coloring\_\allowbreak channels.py}, \id{test\_verify.py}, and \id{regime2\_cert.json}) uses 100\% Python~3.10+ standard library only under strict Zero-Float exact arithmetic (\id{fractions.Fraction} and arbitrary-precision integers; zero float literals, zero numeric \id{/} operators, \id{max\_abs\_error = "0"}, 7 \id{pytest} tests including a Zero-Float AST self-audit). Preliminary numerical LP/SDP optimization scripts were used offline solely to discover candidate integer weights for the $t = 4$ Regime~2 certificate and are not shipped as proof evidence; the shipped certificate is independently re-verified across all 715 Handelman terms and 4 squares with zero monomial discrepancy. Four transparent manuscript-to-Lean conventions are recorded in \id{REVIEW\_GUIDE.md} \S5: (1)~the $\Theta(t^{-3})$ sandwich width in Corollary~\ref{cor:main3gap} is an analytic Taylor corollary of the exact closed-form endpoints formalized in \id{MainTheorem3\_Prop}; (2)~the $c = 2$ constant $1.542$ in \id{MainTheorem2C\_Prop} is proved self-contained without importing Gubarev~\cite{gubarev2018} (combining with \cite[Theorem~VII.13]{bariffi2026} yields $1.473$ for all $c \ge 2$); (3)~\id{MainTheorem4A\_Prop} parameterizes the $L^1$ ball over the $2^t - t - 1$ shared coordinates, which uniquely determine the $t$ private weights via \id{RealWeightProfile.\allowbreak Valid}; and (4)~the single disclosed kernel \id{rfl} budget in \id{T4Regime2Data.lean}.
+
+\subsection{Explicitly preserved open boundaries}
+
+Four questions remain explicitly open and are not claimed:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt]
+  \item \emph{Conjecture~VII.14 for $t \ge 5, c \ge 3$} (specifically $t = 5, c \ge 5$ and $t \ge 6, c \ge 3$): global equality $\Theta(t, c) = \ThSun(t, c)$ remains open beyond Theorems~\ref{thm:main2B}, \ref{thm:main2C}, and~\ref{thm:main4A}.
+  \item \emph{Continuous $t = 4$ real-core relaxation $\Theta^{\R}(4) = \ThSunR(4)$:} Theorem~\ref{thm:main1} resolves all discrete integer capacities $c \ge 2$ (via $\zeta_4^* = 1 - 3 \cdot 4^{-4/3} \approx 0.52753 \le \zint(4, c) < 267/500$ for $c \ge 3$); global optimality over the continuous polytope $\mathcal{W}_c^{(4),\R}$ at the irrational threshold $\zeta_4^*$ is not claimed in \id{MainTheorem1\_Prop} and remains open.
+  \item \emph{Section~VIII Open Problems~\#3 and~\#4:} $1/\mathrm{poly}(q)$ approximation hardness of $\mathcal{C}(q, \bI)$ and explicit capacity-achieving coloring-channel codes remain open.
+  \item \emph{Degenerate boundary corner in Theorem~\ref{thm:main4B}:} ruling out the hypothetical corner $|J^*| = \bsun(t, c) = t\zint(t, c) \in \N$ with $p_j = 0$ for all $j \in J^*$ remains open.
+\end{enumerate}
+
+\subsection{AI-assistance and methodology disclosure}
+
+In the interest of full scientific transparency, proof exploration, offline numerical certificate discovery, exact Python verification coding, Lean~4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, soundness constraints, line-by-line specification auditing of \id{ColoringChannels/Statement.lean} against the rendered PDF of~\cite{bariffi2026}, prior-art attribution separating classical foundations, and preservation of all four open boundaries. Every theorem is independently verified by the Lean~4.36.0 kernel against Mathlib4~\id{v4.36.0} with zero \id{sorry} and no custom axioms (standard Lean axioms only).
+
+\begin{thebibliography}{22}
+
+\bibitem{alweiss2021}
+R.~Alweiss, S.~Lovett, K.~Wu, and J.~Zhang,
+\newblock Improved bounds for the sunflower lemma,
+\newblock \emph{Annals of Mathematics} \textbf{194}(3) (2021), 795--815.
+
+\bibitem{bariffi2025}
+J.~Bariffi, A.~Wachter-Zeh, and E.~Yaakobi,
+\newblock Sequence reconstruction over coloring channels for protein identification,
+\newblock in \emph{Proc.\ 2025 IEEE International Symposium on Information Theory (ISIT)}, 2025,
+\newblock doi:10.1109/ISIT63088.2025.11195624.
+
+\bibitem{bariffi2026}
+J.~Bariffi, T.~Cohen, A.~Wachter-Zeh, and E.~Yaakobi,
+\newblock Capacity and reconstructibility of coloring channels,
+\newblock arXiv:2612.27023v1 [cs.IT], December 2026.
+
+\bibitem{cartier1969}
+P.~Cartier and D.~Foata,
+\newblock \emph{Probl\`emes combinatoires de commutation et r\'earrangements},
+\newblock Lecture Notes in Mathematics, vol.~85, Springer, Berlin, 1969,
+\newblock doi:10.1007/BFb0079468.
+
+\bibitem{csikvari2016}
+P.~Csikv\'ari and P.~E.~Frenkel,
+\newblock Benjamini--Schramm continuity of root moments of graph polynomials,
+\newblock \emph{European Journal of Combinatorics} \textbf{52} (2016), 302--320.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+\newblock The Lean~4 theorem prover and programming language,
+\newblock in \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{diekert1995}
+V.~Diekert and G.~Rozenberg (eds.),
+\newblock \emph{The Book of Traces},
+\newblock World Scientific, Singapore, 1995.
+
+\bibitem{erdos1975}
+P.~Erd\H{o}s and L.~Lov\'asz,
+\newblock Problems and results on 3-chromatic hypergraphs and some related questions,
+\newblock in \emph{Infinite and Finite Sets}, Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{10}, North-Holland, 1975, pp.~609--627.
+
+\bibitem{erdos1960}
+P.~Erd\H{o}s and R.~Rado,
+\newblock Intersection theorems for systems of sets,
+\newblock \emph{Journal of the London Mathematical Society} \textbf{35}(1) (1960), 85--90.
+
+\bibitem{fernandez2007}
+R.~Fern\'andez and A.~Procacci,
+\newblock Cluster expansion for abstract polymer models: New bounds from an old approach,
+\newblock \emph{Communications in Mathematical Physics} \textbf{274}(1) (2007), 123--140.
+
+\bibitem{gubarev2018}
+V.~Gubarev,
+\newblock PC-polynomial of graph,
+\newblock arXiv:1808.03932 [math.CO], August 2018.
+
+\bibitem{handelman1988}
+D.~Handelman,
+\newblock Representing polynomials by positive linear functions on compact convex polyhedra,
+\newblock \emph{Pacific Journal of Mathematics} \textbf{132}(1) (1988), 35--62,
+\newblock doi:10.2140/pjm.1988.132.35.
+
+\bibitem{heilmann1972}
+O.~J.~Heilmann and E.~H.~Lieb,
+\newblock Theory of monomer-dimer systems,
+\newblock \emph{Communications in Mathematical Physics} \textbf{25}(3) (1972), 190--232,
+\newblock doi:10.1007/BF01877590.
+
+\bibitem{levenshtein2001}
+V.~I.~Levenshtein,
+\newblock Efficient reconstruction of sequences,
+\newblock \emph{IEEE Transactions on Information Theory} \textbf{47}(1) (2001), 2--22.
+
+\bibitem{marcus1998}
+B.~H.~Marcus, R.~M.~Roth, and P.~H.~Siegel,
+\newblock Constrained systems and coding for recording channels,
+\newblock in \emph{Handbook of Coding Theory}, vol.~2, Elsevier, 1998, pp.~1635--1764.
+
+\bibitem{mathlib2020}
+The mathlib Community,
+\newblock The Lean mathematical library,
+\newblock in \emph{Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+
+\bibitem{moser2010}
+R.~A.~Moser and G.~Tardos,
+\newblock A constructive proof of the general Lov\'asz local lemma,
+\newblock \emph{Journal of the ACM} \textbf{57}(2) (2010), Article~11.
+
+\bibitem{parrilo2003}
+P.~A.~Parrilo,
+\newblock Semidefinite programming relaxations for semialgebraic problems,
+\newblock \emph{Mathematical Programming} \textbf{96}(2) (2003), 293--320.
+
+\bibitem{putinar1993}
+M.~Putinar,
+\newblock Positive polynomials on compact semi-algebraic sets,
+\newblock \emph{Indiana University Mathematics Journal} \textbf{42}(3) (1993), 969--984.
+
+\bibitem{scott2005}
+A.~D.~Scott and A.~D.~Sokal,
+\newblock The repulsive lattice gas, the independent-set polynomial, and the Lov\'asz local lemma,
+\newblock \emph{Journal of Statistical Physics} \textbf{118}(5--6) (2005), 1151--1261,
+\newblock doi:10.1007/s10955-004-2055-4.
+
+\bibitem{shearer1985}
+J.~B.~Shearer,
+\newblock On a problem of Spencer,
+\newblock \emph{Combinatorica} \textbf{5}(3) (1985), 241--245,
+\newblock doi:10.1007/BF02579368.
+
+\bibitem{viennot1986}
+G.~X.~Viennot,
+\newblock Heaps of pieces, I: Basic definitions and combinatorial lemmas,
+\newblock in \emph{Combinatoire \'Enum\'erative}, LNCS 1234, Springer, 1986, pp.~321--350.
+
+\bibitem{yu2026}
+W.~Yu and M.~Schwartz,
+\newblock On the capacity of sequences of coloring channels,
+\newblock arXiv:2604.08234 [cs.IT], April 2026.
+
+\end{thebibliography}
+
+\end{document}
