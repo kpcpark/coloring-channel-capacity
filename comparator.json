@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ColoringChannels.coloringChannels_mainTheorem1",
+    "ColoringChannels.coloringChannels_mainTheorem2A",
+    "ColoringChannels.coloringChannels_mainTheorem2B",
+    "ColoringChannels.coloringChannels_mainTheorem2C",
+    "ColoringChannels.coloringChannels_mainTheorem3",
+    "ColoringChannels.coloringChannels_mainTheorem4A",
+    "ColoringChannels.coloringChannels_mainTheorem4B"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
